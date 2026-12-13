@@ -273,6 +273,12 @@
                 });
 
             // Live calculator
+            function showCalcError(message) {
+                var el = document.querySelector('#calcResult');
+                el.style.display = 'block';
+                el.textContent = '⚠️ ' + message;
+            }
+
             document.querySelector('#btnCalculate').addEventListener('click', function () {
                 var amount = parseFloat(document.querySelector('#calcAmount').value);
                 var year = parseInt(document.querySelector('#calcYear').value);
@@ -301,6 +307,18 @@
                             parseFloat(result.AdjustedValue).toLocaleString(undefined,
                                 {maximumFractionDigits: LaborGoldConfig.adjustedValueDecimals}) +
                         '</strong>';
+                }).catch(function (response) {
+                    // A year without data comes back as 400 with { Error: "..." }
+                    var fallback = 'Calculation failed.';
+                    if (response && typeof response.json === 'function') {
+                        response.json().then(function (body) {
+                            showCalcError((body && body.Error) || fallback);
+                        }, function () {
+                            showCalcError(fallback);
+                        });
+                    } else {
+                        showCalcError(fallback);
+                    }
                 });
             });
         </script>
