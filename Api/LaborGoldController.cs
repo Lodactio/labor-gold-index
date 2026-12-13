@@ -44,6 +44,12 @@ public class LaborGoldController : ControllerBase
     /// </summary>
     private const string LatestEra = "Modern Gold Repricing";
 
+    /// <summary>
+    /// Base year of the <c>LaborGoldRatio1920</c> field of <c>GET /LaborGold/Index/{year}</c>,
+    /// kept for existing callers. Its <c>LaborGoldRatio</c> field uses the configured base year.
+    /// </summary>
+    private const int LaborGoldRatio1920BaseYear = 1920;
+
     private readonly ILibraryManager _libraryManager;
 
     /// <summary>
@@ -59,7 +65,7 @@ public class LaborGoldController : ControllerBase
     /// </summary>
     /// <param name="nominalValue">Nominal dollar amount.</param>
     /// <param name="year">The year of the value.</param>
-    /// <param name="baseYear">Base year (default 1920, not the configured base year).</param>
+    /// <param name="baseYear">Base year (default: the configured base year).</param>
     /// <returns>The LG-adjusted value.</returns>
     [HttpGet("Calculate")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -67,12 +73,13 @@ public class LaborGoldController : ControllerBase
     public ActionResult<object> Calculate(
         [Required] decimal nominalValue,
         [Required] int year,
-        int baseYear = LaborGoldCalculator.DefaultBaseYear)
+        int? baseYear = null)
     {
-        var adjusted = LaborGoldCalculator.AdjustToLaborGold(nominalValue, year, baseYear);
+        var effectiveBaseYear = baseYear ?? ConfiguredBaseYear;
+        var adjusted = LaborGoldCalculator.AdjustToLaborGold(nominalValue, year, effectiveBaseYear);
         var gt = LaborGoldCalculator.GetGt(year);
-        var gBase = LaborGoldCalculator.GetGt(baseYear);
-        var ratio = LaborGoldCalculator.GetLaborGoldRatio(year, baseYear);
+        var gBase = LaborGoldCalculator.GetGt(effectiveBaseYear);
+        var ratio = LaborGoldCalculator.GetLaborGoldRatio(year, effectiveBaseYear);
 
         if (adjusted is null)
             return BadRequest(new { Error = $"No data available for year {year}" });
@@ -81,19 +88,20 @@ public class LaborGoldController : ControllerBase
         {
             NominalValue = nominalValue,
             Year = year,
-            BaseYear = baseYear,
+            BaseYear = effectiveBaseYear,
             GoldOzBuyableInYear = gt,
             GoldOzBuyableInBaseYear = gBase,
             LaborGoldRatio = ratio,
             AdjustedValue = adjusted,
             Interpretation = string.Create(
                 CultureInfo.InvariantCulture,
-                $"${nominalValue:N0} in {year} = ${adjusted:N0} in {baseYear} labor-gold dollars")
+                $"${nominalValue:N0} in {year} = ${adjusted:N0} in {effectiveBaseYear} labor-gold dollars")
         });
     }
 
     /// <summary>
-    /// Get the LG index data for a specific year. The ratio is against 1920.
+    /// Get the LG index data for a specific year. <c>LaborGoldRatio</c> is against the configured
+    /// base year, <c>LaborGoldRatio1920</c> against 1920.
     /// </summary>
     [HttpGet("Index/{year}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -107,25 +115,29 @@ public class LaborGoldController : ControllerBase
         if (gt is null)
             return NotFound(new { Error = $"No data for year {year}" });
 
+        var baseYear = ConfiguredBaseYear;
         return Ok(new
         {
             Year = year,
             MedianIncome = income,
             GoldPricePerOz = gold,
             OzBuyable = gt,
-            LaborGoldRatio1920 = LaborGoldCalculator.GetLaborGoldRatio(year),
+            BaseYear = baseYear,
+            LaborGoldRatio = LaborGoldCalculator.GetLaborGoldRatio(year, baseYear),
+            LaborGoldRatio1920 = LaborGoldCalculator.GetLaborGoldRatio(year, LaborGoldRatio1920BaseYear),
             Era = GetEra(year)
         });
     }
 
     /// <summary>
     /// Get the full historical LG index table: one row per data-point year.
-    /// The ratio is against 1920.
+    /// The ratio is against the configured base year.
     /// </summary>
     [HttpGet("Index")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<object> GetFullIndex()
     {
+        var baseYear = ConfiguredBaseYear;
         var years = GoldPriceData.Prices.Keys
         .Union(MedianIncomeData.Incomes.Keys)
         .Distinct()
@@ -134,9 +146,10 @@ public class LaborGoldController : ControllerBase
         {
             Year = year,
             MedianIncome = MedianIncomeData.GetIncome(year),
-                GoldPrice = GoldPriceData.GetPrice(year),
-                OzBuyable = LaborGoldCalculator.GetGt(year),
-                Ratio = LaborGoldCalculator.GetLaborGoldRatio(year)
+            GoldPrice = GoldPriceData.GetPrice(year),
+            OzBuyable = LaborGoldCalculator.GetGt(year),
+            BaseYear = baseYear,
+            Ratio = LaborGoldCalculator.GetLaborGoldRatio(year, baseYear)
         })
         .Where(x => x.OzBuyable.HasValue);
 
@@ -191,6 +204,12 @@ public class LaborGoldController : ControllerBase
 
         return Ok(movies);
     }
+
+    /// <summary>
+    /// Gets the configured base year (the default until the plugin is loaded).
+    /// </summary>
+    private static int ConfiguredBaseYear =>
+        Plugin.Instance?.Configuration.BaseYear ?? LaborGoldCalculator.DefaultBaseYear;
 
     /// <summary>
     /// Gets the era label for a year.

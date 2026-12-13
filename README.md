@@ -130,12 +130,14 @@ All endpoints require authentication (any signed-in user).
 
 | Endpoint | Description |
 |---|---|
-| `GET /LaborGold/Calculate?nominalValue=X&year=Y&baseYear=Z` | Convert any dollar amount through the LG index. `baseYear` defaults to 1920, not the configured Base Year. Returns 400 if either year has no data |
-| `GET /LaborGold/Index/{year}` | Get LG index data for a specific year (income, gold price, oz buyable, `LaborGoldRatio1920` = ratio to 1920, era). Returns 404 if the year has no data |
-| `GET /LaborGold/Index` | Full historical index table: one row per data-point year (1900–2026) with income, gold price, oz buyable and `Ratio` (to 1920) |
+| `GET /LaborGold/Calculate?nominalValue=X&year=Y&baseYear=Z` | Convert any dollar amount through the LG index. `baseYear` defaults to the configured Base Year. Returns 400 if either year has no data |
+| `GET /LaborGold/Index/{year}` | Get LG index data for a specific year (income, gold price, oz buyable, `LaborGoldRatio` to the configured Base Year, `LaborGoldRatio1920` to 1920, era). Returns 404 if the year has no data |
+| `GET /LaborGold/Index` | Full historical index table: one row per data-point year (1900–2026) with income, gold price, oz buyable and `Ratio` to the configured Base Year |
 | `GET /LaborGold/Rankings?limit=50` | Movies that have an LG Gross tag, highest LG-adjusted gross first. The gross is read from the tag, so amounts that display the same (`$1.09B`) tie, and **Use Critic Rating**, when on, breaks the tie. The list is empty if tags were never added. It covers every library, whichever user asks |
 
 ### Example
+
+With the default Base Year (1920):
 
 ```
 GET /LaborGold/Calculate?nominalValue=2800000000&year=2019
