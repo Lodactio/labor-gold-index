@@ -1,0 +1,3 @@
+# .NET build output (from `dotnet build` / `dotnet publish`)
+bin/
+obj/
