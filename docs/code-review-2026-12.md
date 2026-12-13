@@ -100,7 +100,7 @@ Highest value first:
 
 ## 5. How this was checked
 
-These checks used one-off scripts written for the review; they aren't part of the repository.
+The harness and the config page test are in [`tests/`](../tests/README.md).
 
 - **Golden-output harness:** loads the plugin DLL against real Jellyfin 10.11.3 types with fake library, HTTP and config. It runs the processor, task, controller and calculator through 9 configurations × 2 passes over ~32 movies, plus API sweeps, in en-US and de-DE. It was run for every commit and diffed against the previous one; each commit message says what changed.
 - **Config page test (Playwright):** loads the page the way jellyfin-web does, then exercises load, save, blank prefix, calculator success, missing input and failures, plus computed styles and a screenshot.
