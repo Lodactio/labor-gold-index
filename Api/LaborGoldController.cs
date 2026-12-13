@@ -58,7 +58,7 @@ public class LaborGoldController : ControllerBase
     /// </summary>
     /// <param name="nominalValue">Nominal dollar amount.</param>
     /// <param name="year">The year of the value.</param>
-    /// <param name="baseYear">Base year (default 1920).</param>
+    /// <param name="baseYear">Base year (default 1920, not the configured base year).</param>
     /// <returns>The LG-adjusted value.</returns>
     [HttpGet("Calculate")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -90,7 +90,7 @@ public class LaborGoldController : ControllerBase
     }
 
     /// <summary>
-    /// Get the LG index data for a specific year.
+    /// Get the LG index data for a specific year. The ratio is against 1920.
     /// </summary>
     [HttpGet("Index/{year}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -116,7 +116,8 @@ public class LaborGoldController : ControllerBase
     }
 
     /// <summary>
-    /// Get the full historical LG index table.
+    /// Get the full historical LG index table: one row per data-point year.
+    /// The ratio is against 1920.
     /// </summary>
     [HttpGet("Index")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -140,7 +141,8 @@ public class LaborGoldController : ControllerBase
     }
 
     /// <summary>
-    /// Get all movies in the library ranked by LG-adjusted gross.
+    /// Get movies that have an LG Gross tag, highest Critic Rating first. Critic Rating
+    /// holds the LG-adjusted gross only when UseCriticRatingField is on.
     /// </summary>
     /// <param name="limit">Maximum number of results (default 50).</param>
     [HttpGet("Rankings")]

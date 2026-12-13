@@ -6,7 +6,8 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 /// <summary>
 /// Historical annual average gold prices (USD per troy ounce).
 /// Sources: World Gold Council, LBMA, Kitco historical data.
-/// Pre-1971 prices reflect the official U.S. government peg.
+/// Through 1967 the values are the official U.S. price ($20.67, then $35.00 from 1934);
+/// from 1968 they are market averages. 1931–1933 have no entries and are interpolated.
 /// </summary>
 public static class GoldPriceData
 {
@@ -15,7 +16,7 @@ public static class GoldPriceData
     /// </summary>
     public static readonly SortedDictionary<int, decimal> Prices = new()
     {
-        // Pre-Federal Reserve / Classical Gold Standard
+        // Gold standard: $20.67/oz
         { 1900, 20.67m },
         { 1905, 20.67m },
         { 1910, 20.67m },
@@ -39,6 +40,8 @@ public static class GoldPriceData
         { 1964, 35.00m },
         { 1965, 35.00m },
         { 1967, 35.00m },
+
+        // Market averages from 1968
         { 1968, 39.31m },
         { 1969, 41.28m },
         { 1970, 36.02m },
@@ -103,8 +106,8 @@ public static class GoldPriceData
     };
 
     /// <summary>
-    /// Gets the gold price per troy ounce for a given year.
-    /// Returns null if the year is not in the dataset.
+    /// Gets the gold price per troy ounce for a given year, interpolated between entries
+    /// (see <see cref="YearSeries.Lookup"/>). Returns null outside 1900–2030.
     /// </summary>
     public static decimal? GetPrice(int year) => YearSeries.Lookup(Prices, year);
 }

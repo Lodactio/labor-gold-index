@@ -11,7 +11,7 @@ namespace Jellyfin.Plugin.LaborGoldIndex;
 
 /// <summary>
 /// The Labor-Gold Index plugin for Jellyfin.
-/// Calculates inflation-adjusted box office using the Labor-Gold methodology.
+/// Calculates Labor-Gold adjusted box office values for movies, as a sort key for the library.
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
@@ -51,9 +51,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <inheritdoc />
     public override string Description =>
-    "Calculates Labor-Gold adjusted box office gross for movies. " +
-    "Measures real cultural impact by converting box office revenue through " +
-    "a median-income-to-gold purchasing power index anchored to 1920.";
+    "Calculates Labor-Gold adjusted box office gross for movies: a personal " +
+    "sort that converts box office revenue through a median-income-to-gold " +
+    "ratio, anchored to a base year (1920 by default).";
 
     /// <inheritdoc />
     public override Guid Id => PluginId;

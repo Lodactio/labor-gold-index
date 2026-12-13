@@ -105,8 +105,8 @@ public static class MedianIncomeData
     };
 
     /// <summary>
-    /// Gets the median household income for a given year.
-    /// Returns null if the year cannot be determined.
+    /// Gets the median household income for a given year, interpolated between entries
+    /// (see <see cref="YearSeries.Lookup"/>). Returns null outside 1900–2030.
     /// </summary>
     public static decimal? GetIncome(int year) => YearSeries.Lookup(Incomes, year);
 }

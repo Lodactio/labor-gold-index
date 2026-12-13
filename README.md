@@ -1,38 +1,38 @@
 # 🪙 Labor-Gold Index — Jellyfin Plugin
- 
-**Measure a movie's real cultural impact — not in inflated dollars, but in permanent human purchasing power.**
- 
-The Labor-Gold Index plugin calculates inflation-adjusted box office revenue for every movie in your Jellyfin library using a median-income-to-gold purchasing power index anchored to 1920. Instead of asking "how much money did this film make," it asks: **how much real human-labor-value did audiences exchange to see it?**
- 
+
+**A personal sort for a movie library: box office gross run through one median-income-to-gold ratio, so films from different decades share a scale.**
+
+> **Scope:** This is my personal sort for my own library. It isn't an evaluation of, or a statement about, inflation or any other economic metric.
+
+The Labor-Gold Index plugin converts the box office gross of every movie in your Jellyfin library into "labor-gold dollars": nominal dollars scaled by how much gold a median income bought in the release year, compared with a base year (1920 by default). Instead of asking "how much money did this film make," it asks: **how much labor-gold did audiences exchange to see it?**
+
 ---
- 
+
 ## Why This Exists
- 
-Box office rankings are a lie. Not intentionally — they just measure nominal dollars, which makes every new release look like it outperforms the past. *Avatar* "beat" *Gone with the Wind*? Only if you ignore that a 1939 dollar represented fundamentally different purchasing power.
- 
-CPI adjustments help, but they're built on a government-managed basket of goods that gets substituted and re-weighted over time. The Labor-Gold Index takes a different approach:
- 
+
+Sorted by nominal box office, a library's top rows are mostly recent films. I wanted one number that puts films from different decades on a common scale for browsing, so this plugin runs every gross through a single ratio:
+
 > **G(t) = MedianIncome(t) ÷ GoldPrice(t)**
- 
-For any year *t*, G(t) tells you how many ounces of gold a median household's income could buy. Gold is the anchor — a millennia-spanning store of value that no central bank can print. By converting box office dollars through this ratio, you get a number that means the same thing in 1920 as it does in 2024: **how much real labor did people spend to watch this film?**
- 
+
+For any year *t*, G(t) is how many troy ounces of gold a median household's income could buy. A film's gross is scaled by G(release year) ÷ G(base year), which gives an amount in base-year labor-gold dollars. It's a yardstick I picked because I like how it orders my library, not a measure of inflation or of what a dollar was really worth.
+
 ---
- 
+
 ## Features
- 
-- **Automatic LG Calculation** — Fetches box office data (via OMDB and/or TMDB APIs) and calculates LG-adjusted gross, budget, profit, and ROI for every movie in your library
-- **Tier Tagging** — Automatically tags movies with LG tiers (Legendary, Monumental, Epic, Blockbuster, Hit, Success, Modest) for browsing and filtering
-- **Sortable Rankings** — Optionally stores the LG score in the Critic Rating field so you can sort your entire library by real cultural impact using Jellyfin's built-in sort
+
+- **LG Calculation** — The *Calculate Labor-Gold Index* scheduled task fetches box office data (via OMDB and/or TMDB APIs) for every movie in your library and calculates its LG-adjusted gross, budget and ROI
+- **Tier Tagging** — Tags movies with their LG tier (Legendary, Monumental, Epic, Blockbuster, Hit, Success, Modest) and LG values for browsing and filtering
+- **Sorting** — Optionally stores the LG-adjusted gross (in millions) in the Critic Rating field, so Jellyfin's built-in Critic Rating sort orders your library by it
 - **Overview Annotation** — Optionally appends a 🪙 summary line to each movie's description showing LG-adjusted gross, budget, and ROI
 - **REST API** — Query the LG index for any year, calculate arbitrary conversions, and pull ranked movie lists via the plugin's API endpoints
 - **Live Calculator** — Built-in calculator on the plugin config page for ad-hoc conversions
-- **Scheduled Updates** — Weekly background task recalculates the entire library (configurable)
-- **Historical Data 1900–2026** — Built-in gold price and median income datasets with linear interpolation for gap years
- 
+- **Scheduled Updates** — The task recalculates the whole library weekly (Sundays at 03:00 server time by default; the schedule is configurable)
+- **Historical Data 1900–2026** — Built-in gold price and median income datasets; years between data points are linearly interpolated
+
 ---
- 
+
 ## LG Tier System
- 
+
 | Tier | LG-Adjusted Gross | What It Means |
 |---|---|---|
 | 🏆 Legendary | $3B+ | Generational cultural event |
@@ -42,134 +42,185 @@ For any year *t*, G(t) tells you how many ounces of gold a median household's in
 | 🎞️ Hit | $50M – $100M | Significant studio success |
 | ✅ Success | $10M – $50M | Solid performer |
 | 📽️ Modest | < $10M | Indie / limited release |
- 
+
+Amounts are in base-year labor-gold dollars, and each tier starts at its lower bound: exactly $1B is Monumental. With a different base year, the same film can land in a different tier.
+
 ---
- 
+
 ## Installation
- 
+
 ### Manual Install
- 
+
 1. Download the latest `Jellyfin.Plugin.LaborGoldIndex.dll` from [Releases](../../releases)
-2. Place it in your Jellyfin plugin directory:
-   - **Linux:** `~/.local/share/jellyfin/plugins/LaborGoldIndex/`
-   - **Docker:** `/config/plugins/LaborGoldIndex/`
-   - **Windows:** `%APPDATA%\jellyfin\plugins\LaborGoldIndex\`
+2. Place it in a `LaborGoldIndex` folder inside the `plugins` folder of your Jellyfin data directory, for example:
+   - **Linux (Debian/Ubuntu package):** `/var/lib/jellyfin/plugins/LaborGoldIndex/`
+   - **Linux (run as your own user):** `~/.local/share/jellyfin/plugins/LaborGoldIndex/`
+   - **Docker (official image):** `/config/plugins/LaborGoldIndex/`
+   - **Windows:** `%LOCALAPPDATA%\jellyfin\plugins\LaborGoldIndex\` (installed as a service: `%ProgramData%\Jellyfin\Server\plugins\LaborGoldIndex\`)
 3. Restart Jellyfin
- 
+
 ### Build from Source
- 
+
 Requires [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
- 
+
 ```bash
 git clone https://github.com/Lodactio/labor-gold-index.git
-cd labor-gold
-git checkout master
+cd labor-gold-index
 dotnet publish -c Release
 ```
- 
+
 The built DLL will be in `bin/Release/net9.0/publish/`. Copy `Jellyfin.Plugin.LaborGoldIndex.dll` to your plugin directory and restart Jellyfin.
- 
+
 ---
- 
+
 ## Configuration
- 
+
 After installing, go to **Dashboard → Plugins → Labor-Gold Index** in Jellyfin.
- 
+
 ### API Keys
- 
+
 | Key | Required | Source |
 |---|---|---|
-| **OMDB API Key** | Recommended | Free at [omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx) (1,000 req/day) |
-| **TMDB API Key** | Recommended | Free at [themoviedb.org](https://www.themoviedb.org/settings/api) — provides worldwide gross + budgets |
- 
-At least one API key is needed for the plugin to fetch box office data. TMDB is recommended for the most complete data.
- 
+| **OMDB API Key** | Recommended | Free at [omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx) (1,000 req/day) — provides U.S. domestic gross, no budgets |
+| **TMDB API Key** | Recommended | Free at [themoviedb.org](https://www.themoviedb.org/settings/api) — provides worldwide gross + budgets. Use the **API Key**, not the Read Access Token |
+
+At least one API key is needed for the plugin to fetch box office data. TMDB is recommended for the most complete data. When both keys are set, the plugin keeps the larger gross of the two (normally TMDB's worldwide figure) and TMDB's budget. With only an OMDB key there is no budget, so ROI shows as `0%`.
+
+OMDB is looked up by the movie's IMDb id and TMDB by its TMDB id. Movies with no box office data, no production year, or a year outside 1900–2030 are skipped.
+
 ### Settings
- 
+
 | Setting | Default | Description |
 |---|---|---|
-| **Base Year** | 1920 | Anchor year for all calculations. 1920 recommended (pre-Bretton Woods distortion) |
-| **Add LG Tags** | ✅ On | Adds tags like `LG:Gross:$2,066M` and `LG:Tier:Monumental` to movies |
-| **Tag Prefix** | `LG` | Prefix for generated tags |
-| **Use Critic Rating** | ❌ Off | Stores LG score in Critic Rating field for sortability. ⚠️ Overwrites existing critic ratings |
-| **Append to Overview** | ❌ Off | Adds a 🪙 summary line to movie descriptions |
- 
+| **Base Year** | 1920 | Year whose labor-gold dollars the adjusted amounts are expressed in. The config page offers 1900, 1920, 1950, 1971 and 2000 |
+| **Add LG Tags** | ✅ On | Adds the [tags](#tags) below, like `LG:Gross:$1.09B` and `LG:Tier:Monumental`. The Rankings endpoint reads them. Turning this off leaves existing tags in place |
+| **Tag Prefix** | `LG` | Prefix for generated tags. Each run first removes every tag that starts with the prefix and `:`, so after changing the prefix, tags with the old one stay until you remove them |
+| **Use Critic Rating** | ❌ Off | Stores the LG-adjusted gross in millions (`$1.09B` → `1088.6`) in the Critic Rating field for sorting. ⚠️ Overwrites existing critic ratings, and turning it off doesn't restore them |
+| **Append to Overview** | ❌ Off | Adds a 🪙 summary line to movie descriptions (see below). Movies with an empty description are left alone |
+| **Currency Label** | `1920 Gold-$` | Label in the overview line. It isn't on the config page and doesn't follow Base Year; change it in `plugins/configurations/Jellyfin.Plugin.LaborGoldIndex.xml` |
+
+The overview line looks like this (Budget and ROI appear only when a budget is known). Later runs replace it rather than adding another:
+
+```
+🪙 Labor-Gold Index (1920 Gold-$): Gross $1.09B | Budget $15.4M | ROI 6949%
+```
+
+### Running the Calculation
+
+Nothing is calculated until the **Calculate Labor-Gold Index** task runs. It runs weekly, on Sundays at 03:00 server time, by default. To run it now or change its schedule, go to **Dashboard → Scheduled Tasks → Labor-Gold Index**. Run it again after changing settings. It waits half a second between movies to go easy on the APIs, so 1,000 movies take at least 8 minutes.
+
+### Tags
+
+With **Add LG Tags** on, each movie gets these tags (*Star Wars*, 1977, with default settings and both API keys):
+
+| Tag | Example | Meaning |
+|---|---|---|
+| `LG:Gross:` | `LG:Gross:$1.09B` | LG-adjusted gross in base-year dollars, shortened: `$1.09B`, `$93.6M`, `$17K`, `$950` |
+| `LG:ROI:` | `LG:ROI:6949%` | (gross − budget) ÷ budget × 100. Both are scaled by the same ratio, so this equals the nominal ROI. `0%` when no budget is known |
+| `LG:Ratio:` | `LG:Ratio:1.404` | G(release year) ÷ G(base year): the factor the gross was scaled by |
+| `LG:GoldOz:` | `LG:GoldOz:95.1` | G(release year): troy ounces of gold a median household income bought that year |
+| `LG:Tier:` | `LG:Tier:Monumental` | The film's [tier](#lg-tier-system) |
+
 ---
- 
+
 ## API Endpoints
- 
-All endpoints require authentication.
- 
+
+All endpoints require authentication (any signed-in user).
+
 | Endpoint | Description |
 |---|---|
-| `GET /LaborGold/Calculate?nominalValue=X&year=Y&baseYear=Z` | Convert any dollar amount through the LG index |
-| `GET /LaborGold/Index/{year}` | Get LG index data for a specific year (income, gold price, oz buyable, era) |
-| `GET /LaborGold/Index` | Full historical index table |
-| `GET /LaborGold/Rankings?limit=50` | Movies in your library ranked by LG-adjusted gross |
- 
+| `GET /LaborGold/Calculate?nominalValue=X&year=Y&baseYear=Z` | Convert any dollar amount through the LG index. `baseYear` defaults to 1920, not the configured Base Year. Returns 400 if either year has no data |
+| `GET /LaborGold/Index/{year}` | Get LG index data for a specific year (income, gold price, oz buyable, `LaborGoldRatio1920` = ratio to 1920, era). Returns 404 if the year has no data |
+| `GET /LaborGold/Index` | Full historical index table: one row per data-point year (1900–2026) with income, gold price, oz buyable and `Ratio` (to 1920) |
+| `GET /LaborGold/Rankings?limit=50` | Movies that have an LG Gross tag, highest Critic Rating first. This follows LG-adjusted gross only when **Use Critic Rating** is on, and the list is empty if tags were never added. It covers every library, whichever user asks |
+
 ### Example
- 
+
 ```
 GET /LaborGold/Calculate?nominalValue=2800000000&year=2019
- 
+
 {
   "NominalValue": 2800000000,
   "Year": 2019,
   "BaseYear": 1920,
-  "GoldOzBuyableInYear": 49.37,
-  "GoldOzBuyableInBaseYear": 67.73,
-  "LaborGoldRatio": 0.729,
-  "AdjustedValue": 2041200000,
-  "Interpretation": "$2,800,000,000 in 2019 = $2,041,200,000 in 1920 labor-gold dollars"
+  "GoldOzBuyableInYear": 49.334338647134855665661352865,
+  "GoldOzBuyableInBaseYear": 67.731011127237542331881954523,
+  "LaborGoldRatio": 0.7283862713116267618637286884,
+  "AdjustedValue": 2039481559.6725549332184403275,
+  "Interpretation": "$2,800,000,000 in 2019 = $2,039,481,560 in 1920 labor-gold dollars"
 }
 ```
- 
+
 ---
- 
+
 ## The Math
- 
+
 The core formula is simple:
- 
+
 ```
 G(t) = MedianIncome(t) / GoldPrice(t)
 ```
- 
+
 G(t) = how many troy ounces of gold a median household could buy in year *t*.
- 
+
 To convert a nominal dollar value:
- 
+
 ```
 AdjustedValue = NominalValue × ( G(releaseYear) / G(baseYear) )
 ```
- 
-When `G(t) / G(base) > 1.0`, labor bought more gold that year than the base year — a dollar of box office represented more real purchasing power. When it's `< 1.0`, it represented less.
- 
+
+When `G(t) / G(base) > 1.0`, a median income bought more gold that year than in the base year, so the amount is scaled up. When it's `< 1.0`, it's scaled down.
+
+Budgets and profits are converted the same way. Years between data points are linearly interpolated, and 2027–2030 reuse the 2026 values. Years before 1900 or after 2030 have no data.
+
 ### Why Gold?
- 
-Gold isn't magic. It's just the most stable cross-era denominator we have. It can't be printed, its supply grows at ~1.5%/year, and it's been valued by every civilization for 5,000+ years. It's the closest thing to a universal constant in economics.
- 
+
+Gold has a single, continuous dollar price from 1900 to today, which makes it a convenient common denominator for a sort key. Using it is a choice of yardstick, not a claim about value.
+
 ### Why Median Income?
- 
-Because it represents what a *typical* person earns. GDP per capita and mean income are skewed by extreme wealth. The median tells you what the actual moviegoing public could afford.
- 
+
+It's a simple stand-in for what a *typical* household earned, and there's a usable series back to 1900.
+
 ---
- 
+
 ## Data Sources
- 
-- **Gold Prices:** World Gold Council, LBMA, Kitco historical data. Pre-1971 prices reflect the official U.S. government peg ($20.67 through 1933, $35.00 through 1971).
+
+- **Gold Prices:** World Gold Council, LBMA, Kitco historical data. The table uses the official U.S. price: $20.67/oz through 1930 and $35.00/oz from 1934 through 1967. From 1968 on it uses market averages. There are no entries for 1931–1933, so those years are interpolated between $20.67 and $35.00 ($24.25, $27.84 and $31.42).
 - **Median Income:** U.S. Census Bureau, Historical Statistics of the United States, FRED. Pre-1950 figures are estimates based on BLS and NBER data.
 - **Box Office:** OMDB API and/or TMDB API (user-provided keys).
- 
+
 ---
- 
+
+## Customizing
+
+Tunables sit at the top of the file that uses them:
+
+| What | Where |
+|---|---|
+| Tier names and thresholds | `Tiers`, `LowestTier` in `Providers/LaborGoldProcessor.cs` (also update the tier tables here and in `Configuration/configPage.html`) |
+| Critic Rating unit (millions), overview line marker, OMDB/TMDB URLs and fields | `Providers/LaborGoldProcessor.cs` |
+| Number formats (`$1.09B`, `686%`, `0.728`, `49.3`) | `Data/LaborGoldFormat.cs` |
+| Tag prefix default, separator and keys | `LaborGoldTags.cs` |
+| Default base year | `DefaultBaseYear` in `Data/LaborGoldCalculator.cs` |
+| Supported years (1900–2030) | `Data/YearSeries.cs` |
+| Gold prices and median incomes | `Data/GoldPriceData.cs`, `Data/MedianIncomeData.cs` |
+| Default schedule, pause between movies | `ScheduledTasks/LaborGoldUpdateTask.cs` |
+| Era labels, Rankings default limit | `Api/LaborGoldController.cs` |
+| Config page colors and spacing, calculator decimals | `<style>` block and `LaborGoldConfig` in `Configuration/configPage.html` |
+| Plugin name, GUID, version, Jellyfin version | `Plugin.cs`, `Jellyfin.Plugin.LaborGoldIndex.csproj`, `build.yaml` |
+
+Some values are repeated where they can't be shared, such as in the config page and `build.yaml`. A "keep in sync" comment next to each one names the other copies.
+
+---
+
 ## Compatibility
- 
-- **Jellyfin:** 10.11.0+
+
+- **Jellyfin:** 10.11 (built against 10.11.3)
 - **Framework:** .NET 9.0
 - **Plugin Version:** 1.0.0
- 
+
 ---
- 
+
 ## License
- 
+
 See [LICENSE](LICENSE).

@@ -17,9 +17,9 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 ///
 ///   AdjustedValue = NominalValue × (G(t) / G(baseYear))
 ///
-/// This converts nominal dollars into "base-year labor-gold dollars" —
-/// a unit that represents permanent purchasing power anchored to both
-/// human labor and gold's millennia-spanning store of value.
+/// This converts nominal dollars into "base-year labor-gold dollars": the
+/// amount scaled by how much gold a median income bought in year t compared
+/// with the base year. It is a sort key for the library, not an inflation measure.
 /// </summary>
 public static class LaborGoldCalculator
 {
@@ -83,10 +83,11 @@ public static class LaborGoldCalculator
     }
 
     /// <summary>
-    /// Calculates the LG-adjusted ROI given budget and gross.
+    /// Calculates the LG-adjusted budget, gross, profit and ROI.
+    /// Budget and gross are scaled by the same ratio, so the ROI equals the nominal ROI.
     /// </summary>
-    /// <param name="nominalBudget">Production budget in nominal USD.</param>
-    /// <param name="nominalGross">Worldwide gross in nominal USD.</param>
+    /// <param name="nominalBudget">Production budget in nominal USD (0 if unknown).</param>
+    /// <param name="nominalGross">Box office gross in nominal USD (TMDB worldwide or OMDB domestic).</param>
     /// <param name="year">Release year.</param>
     /// <param name="baseYear">Anchor year.</param>
     /// <returns>A result containing adjusted values, or null if data is unavailable.</returns>
@@ -148,13 +149,13 @@ public class LaborGoldResult
     /// <summary>Gets or sets the nominal production budget.</summary>
     public decimal NominalBudget { get; set; }
 
-    /// <summary>Gets or sets the nominal worldwide gross.</summary>
+    /// <summary>Gets or sets the nominal box office gross.</summary>
     public decimal NominalGross { get; set; }
 
     /// <summary>Gets or sets the LG-adjusted budget.</summary>
     public decimal AdjustedBudget { get; set; }
 
-    /// <summary>Gets or sets the LG-adjusted worldwide gross.</summary>
+    /// <summary>Gets or sets the LG-adjusted box office gross.</summary>
     public decimal AdjustedGross { get; set; }
 
     /// <summary>Gets or sets the LG-adjusted profit (gross - budget).</summary>

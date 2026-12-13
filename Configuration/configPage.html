@@ -43,10 +43,16 @@
 
                     <div class="verticalSection">
                         <p class="description">
-                            The Labor-Gold Index measures a movie's real cultural impact by
-                            converting box office revenue through a median-income-to-gold
-                            purchasing power index. How much permanent human-labor-value
-                            did audiences exchange to see this film?
+                            The Labor-Gold Index is a personal sort for your movie library: it
+                            converts box office revenue through a median-income-to-gold ratio so
+                            films from different decades share one scale. How much labor-gold
+                            did audiences exchange to see this film? It's a sort key, not a
+                            statement about inflation or any other economic metric.
+                        </p>
+                        <p class="description">
+                            Values are calculated by the "Calculate Labor-Gold Index" scheduled
+                            task (weekly by default). Run it from Scheduled Tasks after
+                            changing these settings.
                         </p>
                     </div>
 
@@ -59,7 +65,8 @@
                             <input is="emby-input" type="text" id="txtOmdbApiKey"
                                    placeholder="Get free key at omdbapi.com/apikey.aspx" />
                             <div class="fieldDescription">
-                                Used to fetch domestic box office data. Free tier allows 1,000 requests/day.
+                                Used to fetch U.S. domestic box office data (no budgets), looked up
+                                by the movie's IMDb id. Free tier allows 1,000 requests/day.
                             </div>
                         </div>
 
@@ -72,6 +79,8 @@
                             <div class="fieldDescription">
                                 Used to fetch worldwide gross and production budgets.
                                 Provides the most complete data. Free with registration.
+                                Use the API Key, not the Read Access Token. When both keys
+                                are set, the larger gross is used.
                             </div>
                         </div>
                     </div>
@@ -88,8 +97,8 @@
                                 <option value="2000">2000 (Modern Baseline)</option>
                             </select>
                             <div class="fieldDescription">
-                                The anchor year for all LG calculations. 1920 is recommended
-                                as it precedes the Bretton Woods distortion.
+                                The anchor year for all LG calculations: adjusted amounts are
+                                expressed in this year's labor-gold dollars.
                             </div>
                         </div>
                     </div>
@@ -103,7 +112,7 @@
                                 <span>Add LG data as tags</span>
                             </label>
                             <div class="fieldDescription">
-                                Adds tags like "LG:Gross:$2,066M" and "LG:Tier:Monumental"
+                                Adds tags like "LG:Gross:$1.09B" and "LG:Tier:Monumental"
                                 for filtering and browsing.
                             </div>
                         </div>
@@ -114,8 +123,9 @@
                                 <span>Store LG score in Critic Rating (enables sorting)</span>
                             </label>
                             <div class="fieldDescription">
-                                ⚠️ This will overwrite existing critic ratings!
-                                Enables sorting your library by LG-adjusted gross using
+                                ⚠️ This will overwrite existing critic ratings, and turning it
+                                off doesn't restore them! Enables sorting your library by
+                                LG-adjusted gross (stored in millions: $1.09B is 1088.6) using
                                 Jellyfin's built-in "Critic Rating" sort option.
                             </div>
                         </div>
@@ -127,7 +137,8 @@
                             </label>
                             <div class="fieldDescription">
                                 Adds a 🪙 line at the bottom of each movie's description
-                                showing the LG-adjusted gross, budget, and ROI.
+                                showing the LG-adjusted gross, budget, and ROI (budget and ROI
+                                only when a budget is known).
                             </div>
                         </div>
 
@@ -136,7 +147,8 @@
                             <input is="emby-input" type="text" id="txtTagPrefix"
                                    placeholder="LG" />
                             <div class="fieldDescription">
-                                Prefix for tag names (e.g., "LG" produces "LG:Gross:$100M").
+                                Prefix for tag names (e.g., "LG" produces "LG:Gross:$1.09B").
+                                Tags with an old prefix stay after you change it.
                             </div>
                         </div>
                     </div>
@@ -181,19 +193,22 @@
                                 <tr><td>🏆 Legendary</td>
                                     <td>$3B+</td><td>Titanic</td></tr>
                                 <tr><td>⭐ Monumental</td>
-                                    <td>$1B–$3B</td><td>LOTR, Avatar, Endgame</td></tr>
+                                    <td>$1B–$3B</td><td>LOTR, Avatar, Endgame, Star Wars</td></tr>
                                 <tr><td>🎬 Epic</td>
-                                    <td>$500M–$1B</td><td>Star Wars, Sound of Music, Jaws</td></tr>
+                                    <td>$500M–$1B</td><td>Sound of Music, Jaws</td></tr>
                                 <tr><td>🎥 Blockbuster</td>
-                                    <td>$100M–$500M</td><td>Gone with the Wind, Snow White</td></tr>
+                                    <td>$100M–$500M</td><td>Gone with the Wind</td></tr>
                                 <tr><td>🎞️ Hit</td>
-                                    <td>$50M–$100M</td><td>Major studio successes</td></tr>
+                                    <td>$50M–$100M</td><td>Snow White, major studio successes</td></tr>
                                 <tr><td>✅ Success</td>
                                     <td>$10M–$50M</td><td>Solid performers</td></tr>
                                 <tr><td>📽️ Modest</td>
                                     <td>&lt;$10M</td><td>Indie / limited release</td></tr>
                             </tbody>
                         </table>
+                        <div class="fieldDescription">
+                            Examples use TMDB's worldwide revenue and the 1920 base year.
+                        </div>
                     </div>
 
                     <div>
@@ -210,7 +225,8 @@
                 // Must match Plugin.PluginGuid (Plugin.cs) and guid (build.yaml).
                 pluginUniqueId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
                 // Shown when the server has no value; must match
-                // LaborGoldCalculator.DefaultBaseYear and LaborGoldTags.DefaultPrefix.
+                // LaborGoldCalculator.DefaultBaseYear and LaborGoldTags.DefaultPrefix,
+                // and the "(Default ...)" option and Tag Prefix placeholder above.
                 defaultBaseYear: 1920,
                 defaultTagPrefix: 'LG',
                 // Calculator decimals; goldOz and ratio match LaborGoldFormat's tag formats.

@@ -12,10 +12,10 @@ targetAbi: "10.11.0.0"
 framework: "net9.0"
 overview: "Calculates Labor-Gold adjusted box office revenue for your movie library"
 description: >
-  Measures real cultural impact by converting box office revenue through a
-  median-income-to-gold purchasing power index anchored to 1920. Browse and
-  sort your library by how much real human-labor-value audiences exchanged
-  to see each film.
+  A personal sort for your movie library: converts box office revenue through
+  a median-income-to-gold ratio, anchored to a base year (1920 by default), so
+  you can browse and sort films from different decades on one scale. Not a
+  statement about inflation or any other economic metric.
 category: "Metadata"
 owner: "Labor-Gold Index Contributors"
 artifacts:

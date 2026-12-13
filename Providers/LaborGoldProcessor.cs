@@ -24,6 +24,7 @@ public class LaborGoldProcessor
     /// <summary>
     /// Tiers by minimum LG-adjusted gross (in base-year dollars), highest first.
     /// A movie gets the first tier whose minimum it reaches.
+    /// Keep in sync with the tier tables in README.md and Configuration/configPage.html.
     /// </summary>
     private static readonly (decimal MinAdjustedGross, string Name)[] Tiers =
     {
@@ -250,7 +251,7 @@ public class LaborGoldProcessor
             }
         }
 
-        // Try TMDB as fallback or supplement (has worldwide revenue + budget)
+        // Then TMDB (worldwide revenue + budget)
         if (!string.IsNullOrEmpty(config?.TmdbApiKey))
         {
             var tmdbId = item.GetProviderId(MetadataProvider.Tmdb);
@@ -261,7 +262,7 @@ public class LaborGoldProcessor
                     var (tmdbBudget, tmdbGross) = await FetchFromTmdbAsync(
                         tmdbId, config.TmdbApiKey, cancellationToken).ConfigureAwait(false);
 
-                        // Prefer TMDB worldwide gross over OMDB domestic
+                        // Keep the larger figures; TMDB's worldwide gross is usually above OMDB's domestic
                         if (tmdbGross > gross) gross = tmdbGross;
                         if (tmdbBudget > budget) budget = tmdbBudget;
                 }
@@ -293,7 +294,7 @@ public class LaborGoldProcessor
         decimal budget = 0;
         decimal gross = 0;
 
-        // OMDB "BoxOffice" is domestic gross (e.g., "$380,000,000")
+        // OMDB "BoxOffice" is domestic gross (e.g., "$380,000,000"); OMDB has no budget field
         if (root.TryGetProperty(OmdbBoxOfficeField, out var boxOffice))
         {
             var cleaned = boxOffice.GetString()?.Replace("$", "").Replace(",", "");
