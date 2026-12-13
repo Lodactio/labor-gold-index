@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Labor-Gold Index",
+    "description": "A personal sort for your movie library: converts box office revenue through a median-income-to-gold ratio, anchored to a base year (1920 by default), so you can browse and sort films from different decades on one scale. Not a statement about inflation or any other economic metric.",
+    "overview": "Calculates Labor-Gold adjusted box office revenue for your movie library",
+    "owner": "Labor-Gold Index Contributors",
+    "category": "Metadata",
+    "versions": [
+      {
+        "version": "1.1.0.0",
+        "changelog": "- ROI tag only added when a budget is known (was LG:ROI:0%)\n- Overview label follows the configured base year; hidden CurrencyLabel setting removed\n- Tags, overview and API text no longer depend on the server's locale\n- Rankings endpoint sorted by LG-adjusted gross (was Critic Rating)\n- API defaults to the configured base year; Index endpoints add BaseYear and LaborGoldRatio\n- Compact amounts round up a unit ($1.00B instead of $1000.0M)\n- Data: gold at $20.67 for 1931-1933 (was interpolated)\n- Blank tag prefix means \"LG\"\n- Config page calculator shows errors\n- Documentation reworded as a personal sort and corrected to match the code",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/Lodactio/labor-gold-index/releases/download/v1.1.0/labor-gold-index_1.1.0.0.zip",
+        "checksum": "e43994aa0d64a5253174a1ecc11744f5",
+        "timestamp": "2026-12-13T00:00:00Z"
+      }
+    ]
+  }
+]

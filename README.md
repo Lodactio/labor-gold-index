@@ -49,6 +49,17 @@ Amounts are in base-year labor-gold dollars, and each tier starts at its lower b
 
 ## Installation
 
+### From the Plugin Repository
+
+1. In Jellyfin, open the plugin repositories settings (**Dashboard → Plugins**, then **Repositories**) and add a repository with this URL:
+   ```
+   https://raw.githubusercontent.com/Lodactio/labor-gold-index/main/manifest.json
+   ```
+2. Install **Labor-Gold Index** from the catalog (category *Metadata*)
+3. Restart Jellyfin
+
+Jellyfin then offers new versions as updates. Releases from v1.1.0 on include the zip the repository points to.
+
 ### Manual Install
 
 1. Download the latest `Jellyfin.Plugin.LaborGoldIndex.dll` from [Releases](../../releases)

@@ -5,6 +5,9 @@
 #   version   = PluginVersion (Jellyfin.Plugin.LaborGoldIndex.csproj)
 #   targetAbi = oldest supported server; must not exceed JellyfinVersion in the .csproj
 #   framework = TargetFramework (Jellyfin.Plugin.LaborGoldIndex.csproj)
+# manifest.json (the plugin repository) repeats guid, name, description, overview,
+# owner, category and targetAbi; each release adds a version entry there with the
+# release zip's URL and MD5 checksum.
 name: "Labor-Gold Index"
 guid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
 version: "1.1.0.0"
