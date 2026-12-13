@@ -188,7 +188,7 @@ It's a simple stand-in for what a *typical* household earned, and there's a usab
 
 ## Data Sources
 
-- **Gold Prices:** World Gold Council, LBMA, Kitco historical data. The table uses the official U.S. price: $20.67/oz through 1930 and $35.00/oz from 1934 through 1967. From 1968 on it uses market averages. There are no entries for 1931–1933, so those years are interpolated between $20.67 and $35.00 ($24.25, $27.84 and $31.42).
+- **Gold Prices:** World Gold Council, LBMA, Kitco historical data. The table uses the official U.S. price: $20.67/oz through 1933 and $35.00/oz from 1934 through 1967. From 1968 on it uses market averages.
 - **Median Income:** U.S. Census Bureau, Historical Statistics of the United States, FRED. Pre-1950 figures are estimates based on BLS and NBER data.
 - **Box Office:** OMDB API and/or TMDB API (user-provided keys).
 

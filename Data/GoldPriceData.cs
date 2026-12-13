@@ -7,7 +7,7 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 /// Historical annual average gold prices (USD per troy ounce).
 /// Sources: World Gold Council, LBMA, Kitco historical data.
 /// Through 1967 the values are the official U.S. price ($20.67, then $35.00 from 1934);
-/// from 1968 they are market averages. 1931–1933 have no entries and are interpolated.
+/// from 1968 they are market averages.
 /// </summary>
 public static class GoldPriceData
 {
@@ -24,6 +24,9 @@ public static class GoldPriceData
         { 1920, 20.67m },
         { 1925, 20.67m },
         { 1930, 20.67m },
+        { 1931, 20.67m },
+        { 1932, 20.67m },
+        { 1933, 20.67m },
 
         // FDR revaluation (Gold Reserve Act 1934)
         { 1934, 35.00m },
