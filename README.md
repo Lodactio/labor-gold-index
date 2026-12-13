@@ -97,9 +97,8 @@ OMDB is looked up by the movie's IMDb id and TMDB by its TMDB id. Movies with no
 | **Tag Prefix** | `LG` | Prefix for generated tags. Each run first removes every tag that starts with the prefix and `:`, so after changing the prefix, tags with the old one stay until you remove them |
 | **Use Critic Rating** | ❌ Off | Stores the LG-adjusted gross in millions (`$1.09B` → `1088.6`) in the Critic Rating field for sorting. ⚠️ Overwrites existing critic ratings, and turning it off doesn't restore them |
 | **Append to Overview** | ❌ Off | Adds a 🪙 summary line to movie descriptions (see below). Movies with an empty description are left alone |
-| **Currency Label** | `1920 Gold-$` | Label in the overview line. It isn't on the config page and doesn't follow Base Year; change it in `plugins/configurations/Jellyfin.Plugin.LaborGoldIndex.xml` |
 
-The overview line looks like this (Budget and ROI appear only when a budget is known). Later runs replace it rather than adding another:
+The overview line looks like this, labeled with the base year (Budget and ROI appear only when a budget is known). Later runs replace it rather than adding another:
 
 ```
 🪙 Labor-Gold Index (1920 Gold-$): Gross $1.09B | Budget $15.4M | ROI 6949%

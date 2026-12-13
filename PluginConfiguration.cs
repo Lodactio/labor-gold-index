@@ -46,10 +46,4 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether to append LG data to the movie overview.
     /// </summary>
     public bool AppendToOverview { get; set; } = false;
-
-    /// <summary>
-    /// Gets or sets the currency label shown in the overview line.
-    /// Not on the config page, and not updated when <see cref="BaseYear"/> changes.
-    /// </summary>
-    public string CurrencyLabel { get; set; } = "1920 Gold-$";
 }

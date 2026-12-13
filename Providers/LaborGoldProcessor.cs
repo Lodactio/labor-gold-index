@@ -52,6 +52,11 @@ public class LaborGoldProcessor
     private const string OverviewMarker = "\n\n🪙 Labor-Gold Index";
 
     /// <summary>
+    /// Currency label in the overview line, after <see cref="OverviewMarker"/>: {0} = base year.
+    /// </summary>
+    private const string CurrencyLabelFormat = "{0} Gold-$";
+
+    /// <summary>
     /// OMDb request: {0} = IMDb id, {1} = API key.
     /// </summary>
     private const string OmdbUrlFormat = "https://www.omdbapi.com/?i={0}&apikey={1}";
@@ -185,7 +190,8 @@ public class LaborGoldProcessor
         // Optionally append to overview
         if (config.AppendToOverview && !string.IsNullOrEmpty(item.Overview))
         {
-            var lgSuffix = $"{OverviewMarker} ({config.CurrencyLabel}): Gross {result.FormattedAdjustedGross}";
+            var currencyLabel = string.Format(CultureInfo.InvariantCulture, CurrencyLabelFormat, config.BaseYear);
+            var lgSuffix = $"{OverviewMarker} ({currencyLabel}): Gross {result.FormattedAdjustedGross}";
 
             if (budget > 0)
             {
