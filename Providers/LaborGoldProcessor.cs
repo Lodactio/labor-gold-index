@@ -158,9 +158,13 @@ public class LaborGoldProcessor
             // Remove old LG tags
             tags.RemoveAll(t => t.StartsWith(ownTagStart, StringComparison.Ordinal));
 
-            // Add new LG tags
+            // Add new LG tags (ROI only when a budget is known; otherwise it would read 0%)
             tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.GrossKey, result.FormattedAdjustedGross));
-            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.RoiKey, LaborGoldFormat.Percent(result.ReturnOnInvestment)));
+            if (budget > 0)
+            {
+                tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.RoiKey, LaborGoldFormat.Percent(result.ReturnOnInvestment)));
+            }
+
             tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.RatioKey, LaborGoldFormat.Ratio(result.LaborGoldRatio)));
             tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.GoldOzKey, LaborGoldFormat.GoldOz(result.GoldOzBuyable)));
 

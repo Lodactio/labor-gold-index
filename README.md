@@ -84,7 +84,7 @@ After installing, go to **Dashboard → Plugins → Labor-Gold Index** in Jellyf
 | **OMDB API Key** | Recommended | Free at [omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx) (1,000 req/day) — provides U.S. domestic gross, no budgets |
 | **TMDB API Key** | Recommended | Free at [themoviedb.org](https://www.themoviedb.org/settings/api) — provides worldwide gross + budgets. Use the **API Key**, not the Read Access Token |
 
-At least one API key is needed for the plugin to fetch box office data. TMDB is recommended for the most complete data. When both keys are set, the plugin keeps the larger gross of the two (normally TMDB's worldwide figure) and TMDB's budget. With only an OMDB key there is no budget, so ROI shows as `0%`.
+At least one API key is needed for the plugin to fetch box office data. TMDB is recommended for the most complete data. When both keys are set, the plugin keeps the larger gross of the two (normally TMDB's worldwide figure) and TMDB's budget. With only an OMDB key there is no budget, so there's no ROI.
 
 OMDB is looked up by the movie's IMDb id and TMDB by its TMDB id. Movies with no box office data, no production year, or a year outside 1900–2030 are skipped.
 
@@ -116,7 +116,7 @@ With **Add LG Tags** on, each movie gets these tags (*Star Wars*, 1977, with def
 | Tag | Example | Meaning |
 |---|---|---|
 | `LG:Gross:` | `LG:Gross:$1.09B` | LG-adjusted gross in base-year dollars, shortened: `$1.09B`, `$93.6M`, `$17K`, `$950` |
-| `LG:ROI:` | `LG:ROI:6949%` | (gross − budget) ÷ budget × 100. Both are scaled by the same ratio, so this equals the nominal ROI. `0%` when no budget is known |
+| `LG:ROI:` | `LG:ROI:6949%` | (gross − budget) ÷ budget × 100. Both are scaled by the same ratio, so this equals the nominal ROI. Only added when a budget is known |
 | `LG:Ratio:` | `LG:Ratio:1.404` | G(release year) ÷ G(base year): the factor the gross was scaled by |
 | `LG:GoldOz:` | `LG:GoldOz:95.1` | G(release year): troy ounces of gold a median household income bought that year |
 | `LG:Tier:` | `LG:Tier:Monumental` | The film's [tier](#lg-tier-system) |

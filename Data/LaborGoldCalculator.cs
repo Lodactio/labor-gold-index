@@ -161,7 +161,7 @@ public class LaborGoldResult
     /// <summary>Gets or sets the LG-adjusted profit (gross - budget).</summary>
     public decimal AdjustedProfit { get; set; }
 
-    /// <summary>Gets or sets the LG-adjusted ROI percentage.</summary>
+    /// <summary>Gets or sets the LG-adjusted ROI percentage (0 when the budget is 0, i.e. unknown).</summary>
     public decimal ReturnOnInvestment { get; set; }
 
     /// <summary>
