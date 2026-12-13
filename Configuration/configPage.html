@@ -148,7 +148,7 @@
                                    placeholder="LG" />
                             <div class="fieldDescription">
                                 Prefix for tag names (e.g., "LG" produces "LG:Gross:$1.09B").
-                                Tags with an old prefix stay after you change it.
+                                Blank means "LG". Tags with an old prefix stay after you change it.
                             </div>
                         </div>
                     </div>
@@ -263,7 +263,7 @@
                             config.AddLaborGoldTags = document.querySelector('#chkAddTags').checked;
                             config.UseCriticRatingField = document.querySelector('#chkUseCriticRating').checked;
                             config.AppendToOverview = document.querySelector('#chkAppendOverview').checked;
-                            config.TagPrefix = document.querySelector('#txtTagPrefix').value;
+                            config.TagPrefix = document.querySelector('#txtTagPrefix').value.trim() || LaborGoldConfig.defaultTagPrefix;
 
                             ApiClient.updatePluginConfiguration(LaborGoldConfig.pluginUniqueId, config)
                                 .then(function () {

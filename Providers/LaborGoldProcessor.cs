@@ -156,7 +156,7 @@ public class LaborGoldProcessor
         // Store LG data as tags
         if (config.AddLaborGoldTags)
         {
-            var prefix = config.TagPrefix;
+            var prefix = LaborGoldTags.PrefixOrDefault(config.TagPrefix);
             var ownTagStart = LaborGoldTags.AnyKeyStart(prefix);
             var tags = item.Tags?.ToList() ?? new List<string>();
 

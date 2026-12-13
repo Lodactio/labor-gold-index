@@ -39,6 +39,7 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>
     /// Gets or sets the tag prefix (e.g., "LG" produces tags such as "LG:Gross:$1.09B").
+    /// Blank means <see cref="LaborGoldTags.DefaultPrefix"/>.
     /// </summary>
     public string TagPrefix { get; set; } = LaborGoldTags.DefaultPrefix;
 

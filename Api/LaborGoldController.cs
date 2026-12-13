@@ -167,7 +167,7 @@ public class LaborGoldController : ControllerBase
     public ActionResult<object> GetRankings(int limit = DefaultRankingsLimit)
     {
         var config = Plugin.Instance?.Configuration;
-        var prefix = config?.TagPrefix ?? LaborGoldTags.DefaultPrefix;
+        var prefix = LaborGoldTags.PrefixOrDefault(config?.TagPrefix);
         var criticRatingIsLaborGold = config?.UseCriticRatingField ?? false;
         var grossStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.GrossKey);
         var tierStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.TierKey);

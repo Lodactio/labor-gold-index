@@ -94,7 +94,7 @@ OMDB is looked up by the movie's IMDb id and TMDB by its TMDB id. Movies with no
 |---|---|---|
 | **Base Year** | 1920 | Year whose labor-gold dollars the adjusted amounts are expressed in. The config page offers 1900, 1920, 1950, 1971 and 2000 |
 | **Add LG Tags** | ✅ On | Adds the [tags](#tags) below, like `LG:Gross:$1.09B` and `LG:Tier:Monumental`. The Rankings endpoint reads them. Turning this off leaves existing tags in place |
-| **Tag Prefix** | `LG` | Prefix for generated tags. Each run first removes every tag that starts with the prefix and `:`, so after changing the prefix, tags with the old one stay until you remove them |
+| **Tag Prefix** | `LG` | Prefix for generated tags (blank means `LG`). Each run first removes every tag that starts with the prefix and `:`, so after changing the prefix, tags with the old one stay until you remove them |
 | **Use Critic Rating** | ❌ Off | Stores the LG-adjusted gross in millions (`$1.09B` → `1088.6`) in the Critic Rating field for sorting. ⚠️ Overwrites existing critic ratings, and turning it off doesn't restore them |
 | **Append to Overview** | ❌ Off | Adds a 🪙 summary line to movie descriptions (see below). Movies with an empty description are left alone |
 

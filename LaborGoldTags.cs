@@ -34,6 +34,15 @@ public static class LaborGoldTags
     public const string TierKey = "Tier";
 
     /// <summary>
+    /// Gets the prefix to write and read tags with: the configured one, or
+    /// <see cref="DefaultPrefix"/> when it is blank.
+    /// </summary>
+    /// <param name="configured">The configured prefix.</param>
+    /// <returns>The prefix to use.</returns>
+    public static string PrefixOrDefault(string? configured) =>
+        string.IsNullOrWhiteSpace(configured) ? DefaultPrefix : configured;
+
+    /// <summary>
     /// Gets the start shared by every tag written with <paramref name="prefix"/>, such as <c>LG:</c>.
     /// </summary>
     /// <param name="prefix">The tag prefix.</param>
