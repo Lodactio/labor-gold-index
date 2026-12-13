@@ -220,7 +220,7 @@ Some values are repeated where they can't be shared, such as in the config page 
 
 - **Jellyfin:** 10.11 (built against 10.11.3)
 - **Framework:** .NET 9.0
-- **Plugin Version:** 1.0.0
+- **Plugin Version:** 1.1.0
 
 ---
 

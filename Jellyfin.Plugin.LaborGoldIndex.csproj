@@ -4,7 +4,7 @@
   <!-- Tunables. Keep in sync with build.yaml: PluginVersion = version,
        TargetFramework = framework, and targetAbi <= JellyfinVersion. -->
   <PropertyGroup>
-    <PluginVersion>1.0.0.0</PluginVersion>
+    <PluginVersion>1.1.0.0</PluginVersion>
     <JellyfinVersion>10.11.3</JellyfinVersion>
     <TargetFramework>net9.0</TargetFramework>
   </PropertyGroup>

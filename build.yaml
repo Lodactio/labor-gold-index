@@ -7,7 +7,7 @@
 #   framework = TargetFramework (Jellyfin.Plugin.LaborGoldIndex.csproj)
 name: "Labor-Gold Index"
 guid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-version: "1.0.0.0"
+version: "1.1.0.0"
 targetAbi: "10.11.0.0"
 framework: "net9.0"
 overview: "Calculates Labor-Gold adjusted box office revenue for your movie library"
@@ -21,6 +21,18 @@ owner: "Labor-Gold Index Contributors"
 artifacts:
   - "Jellyfin.Plugin.LaborGoldIndex.dll"
 changelog: |
+  ## v1.1.0.0
+  - ROI tag only added when a budget is known (was LG:ROI:0%)
+  - Overview label follows the configured base year; hidden CurrencyLabel setting removed
+  - Tags, overview and API text no longer depend on the server's locale
+  - Rankings endpoint sorted by LG-adjusted gross (was Critic Rating)
+  - API defaults to the configured base year; Index endpoints add BaseYear and LaborGoldRatio
+  - Compact amounts round up a unit ($1.00B instead of $1000.0M)
+  - Data: gold at $20.67 for 1931-1933 (was interpolated)
+  - Blank tag prefix means "LG"
+  - Config page calculator shows errors
+  - Documentation reworded as a personal sort and corrected to match the code
+
   ## v1.0.0.0
   - Initial release
   - Historical gold price data (1900-2026)
