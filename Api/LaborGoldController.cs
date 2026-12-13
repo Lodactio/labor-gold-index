@@ -144,8 +144,9 @@ public class LaborGoldController : ControllerBase
     }
 
     /// <summary>
-    /// Get movies that have an LG Gross tag, highest Critic Rating first. Critic Rating
-    /// holds the LG-adjusted gross only when UseCriticRatingField is on.
+    /// Get movies that have an LG Gross tag, highest LG-adjusted gross first. The gross is
+    /// read from the tag, so amounts that display the same (<c>$1.09B</c>) tie; when
+    /// UseCriticRatingField is on, Critic Rating holds the precise value and breaks ties.
     /// </summary>
     /// <param name="limit">Maximum number of results (default 50).</param>
     [HttpGet("Rankings")]
@@ -154,6 +155,7 @@ public class LaborGoldController : ControllerBase
     {
         var config = Plugin.Instance?.Configuration;
         var prefix = config?.TagPrefix ?? LaborGoldTags.DefaultPrefix;
+        var criticRatingIsLaborGold = config?.UseCriticRatingField ?? false;
         var grossStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.GrossKey);
         var tierStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.TierKey);
         var roiStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.RoiKey);
@@ -183,7 +185,8 @@ public class LaborGoldController : ControllerBase
             };
         })
         .Where(m => m.LGAdjustedGross is not null)
-        .OrderByDescending(m => m.CriticRating ?? 0)
+        .OrderByDescending(m => LaborGoldFormat.TryParseCurrency(m.LGAdjustedGross!, out var gross) ? gross : -1m)
+        .ThenByDescending(m => criticRatingIsLaborGold ? m.CriticRating ?? 0 : 0)
         .Take(limit);
 
         return Ok(movies);

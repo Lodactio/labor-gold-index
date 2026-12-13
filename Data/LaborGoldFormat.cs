@@ -1,4 +1,5 @@
 // Data/LaborGoldFormat.cs
+using System;
 using System.Globalization;
 
 namespace Jellyfin.Plugin.LaborGoldIndex.Data;
@@ -61,6 +62,43 @@ public static class LaborGoldFormat
         }
 
         return CurrencySymbol + value.ToString(SmallCurrencyFormat, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Reads back an amount written by <see cref="Currency"/>, such as <c>$1.09B</c>. The result
+    /// is only as precise as the text: <c>$1.09B</c> reads as 1,090,000,000.
+    /// </summary>
+    /// <param name="text">The formatted amount.</param>
+    /// <param name="value">The amount, or 0 if the text can't be read.</param>
+    /// <returns><c>true</c> if the text could be read.</returns>
+    public static bool TryParseCurrency(string text, out decimal value)
+    {
+        value = 0;
+        if (!text.StartsWith(CurrencySymbol, StringComparison.Ordinal)) return false;
+
+        var number = text.Substring(CurrencySymbol.Length);
+        var multiplier = 1m;
+        foreach (var (size, suffix, _) in CurrencyUnits)
+        {
+            if (suffix.Length > 0 && number.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                number = number.Substring(0, number.Length - suffix.Length);
+                multiplier = size;
+                break;
+            }
+        }
+
+        if (!decimal.TryParse(
+                number,
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out var amount))
+        {
+            return false;
+        }
+
+        value = amount * multiplier;
+        return true;
     }
 
     /// <summary>
