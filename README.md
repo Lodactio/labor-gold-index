@@ -120,6 +120,8 @@ With **Add LG Tags** on, each movie gets these tags (*Star Wars*, 1977, with def
 | `LG:GoldOz:` | `LG:GoldOz:95.1` | G(release year): troy ounces of gold a median household income bought that year |
 | `LG:Tier:` | `LG:Tier:Monumental` | The film's [tier](#lg-tier-system) |
 
+Numbers in tags, the overview line and the API's `Interpretation` text are written the same way on every server, whatever its locale.
+
 ---
 
 ## API Endpoints

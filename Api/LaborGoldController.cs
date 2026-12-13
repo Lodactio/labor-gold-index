@@ -1,6 +1,7 @@
 // Api/LaborGoldController.cs
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using Jellyfin.Plugin.LaborGoldIndex.Data;
 using MediaBrowser.Controller.Library;
@@ -85,7 +86,9 @@ public class LaborGoldController : ControllerBase
             GoldOzBuyableInBaseYear = gBase,
             LaborGoldRatio = ratio,
             AdjustedValue = adjusted,
-            Interpretation = $"${nominalValue:N0} in {year} = ${adjusted:N0} in {baseYear} labor-gold dollars"
+            Interpretation = string.Create(
+                CultureInfo.InvariantCulture,
+                $"${nominalValue:N0} in {year} = ${adjusted:N0} in {baseYear} labor-gold dollars")
         });
     }
 

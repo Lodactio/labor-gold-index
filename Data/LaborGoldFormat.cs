@@ -1,8 +1,11 @@
 // Data/LaborGoldFormat.cs
+using System.Globalization;
+
 namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 
 /// <summary>
-/// How LG values are written in tags and in the overview line.
+/// How LG values are written in tags and in the overview line. Always in the invariant
+/// culture, so they read the same whatever the server's locale.
 /// </summary>
 public static class LaborGoldFormat
 {
@@ -54,10 +57,10 @@ public static class LaborGoldFormat
     {
         foreach (var (size, suffix, format) in CurrencyUnits)
         {
-            if (value >= size) return CurrencySymbol + (value / size).ToString(format) + suffix;
+            if (value >= size) return CurrencySymbol + (value / size).ToString(format, CultureInfo.InvariantCulture) + suffix;
         }
 
-        return CurrencySymbol + value.ToString(SmallCurrencyFormat);
+        return CurrencySymbol + value.ToString(SmallCurrencyFormat, CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -65,19 +68,19 @@ public static class LaborGoldFormat
     /// </summary>
     /// <param name="value">The percentage.</param>
     /// <returns>The formatted percentage.</returns>
-    public static string Percent(decimal value) => value.ToString(PercentFormat) + "%";
+    public static string Percent(decimal value) => value.ToString(PercentFormat, CultureInfo.InvariantCulture) + "%";
 
     /// <summary>
     /// Formats a G(t) / G(base) ratio, such as <c>0.728</c>.
     /// </summary>
     /// <param name="value">The ratio.</param>
     /// <returns>The formatted ratio.</returns>
-    public static string Ratio(decimal value) => value.ToString(RatioFormat);
+    public static string Ratio(decimal value) => value.ToString(RatioFormat, CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Formats an amount of gold in troy ounces, such as <c>49.3</c>.
     /// </summary>
     /// <param name="value">The ounces.</param>
     /// <returns>The formatted ounces.</returns>
-    public static string GoldOz(decimal value) => value.ToString(GoldOzFormat);
+    public static string GoldOz(decimal value) => value.ToString(GoldOzFormat, CultureInfo.InvariantCulture);
 }
