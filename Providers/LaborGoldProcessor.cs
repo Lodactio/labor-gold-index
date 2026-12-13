@@ -1,4 +1,4 @@
-// Providers/LaborGoldMetadataProvider.cs
+// Providers/LaborGoldProcessor.cs
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,50 +9,51 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.LaborGoldIndex.Data;
 using MediaBrowser.Controller.Entities.Movies;
-using MediaBrowser.Controller.Providers;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
-using MediaBrowser.Model.Providers;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.LaborGoldIndex.Providers;
 
 /// <summary>
-/// Metadata provider that fetches box office data and calculates
-/// the Labor-Gold adjusted values for movies.
+/// Fetches box office data, calculates the Labor-Gold adjusted values
+/// for a movie and saves them back to the library.
 /// </summary>
-public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrder
+public class LaborGoldProcessor
 {
-    private readonly ILogger<LaborGoldMetadataProvider> _logger;
+    private readonly ILogger<LaborGoldProcessor> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILibraryManager _libraryManager;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LaborGoldMetadataProvider"/> class.
+    /// Initializes a new instance of the <see cref="LaborGoldProcessor"/> class.
     /// </summary>
-    public LaborGoldMetadataProvider(
-        ILogger<LaborGoldMetadataProvider> logger,
-        IHttpClientFactory httpClientFactory)
+    public LaborGoldProcessor(
+        ILogger<LaborGoldProcessor> logger,
+        IHttpClientFactory httpClientFactory,
+        ILibraryManager libraryManager)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _libraryManager = libraryManager;
     }
 
-    /// <inheritdoc />
-    public string Name => "Labor-Gold Index";
-
-    /// <inheritdoc />
-    public int Order => 100; // Run after other metadata providers
-
-    /// <inheritdoc />
-    public async Task<ItemUpdateType> FetchAsync(Movie item, MetadataRefreshOptions options, CancellationToken cancellationToken)
+    /// <summary>
+    /// Calculates the LG values for one movie and saves any changes to the library.
+    /// </summary>
+    /// <param name="item">The movie to process.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c> if the movie was updated.</returns>
+    public async Task<bool> ProcessMovieAsync(Movie item, CancellationToken cancellationToken)
     {
         var config = Plugin.Instance?.Configuration;
-        if (config is null) return ItemUpdateType.None;
+        if (config is null) return false;
 
         var year = item.ProductionYear;
         if (!year.HasValue)
         {
             _logger.LogDebug("Skipping {Name}: no production year", item.Name);
-            return ItemUpdateType.None;
+            return false;
         }
 
         // Try to get box office data
@@ -62,7 +63,7 @@ public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrd
         if (gross <= 0)
         {
             _logger.LogDebug("Skipping {Name}: no box office data found", item.Name);
-            return ItemUpdateType.None;
+            return false;
         }
 
         // Calculate LG-adjusted values
@@ -77,7 +78,7 @@ public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrd
             _logger.LogWarning(
                 "Could not calculate LG index for {Name} ({Year}): missing historical data",
                                item.Name, year.Value);
-            return ItemUpdateType.None;
+            return false;
         }
 
         _logger.LogInformation(
@@ -90,7 +91,7 @@ public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrd
                                result.LaborGoldRatio,
                                result.GoldOzBuyable);
 
-        var updated = ItemUpdateType.None;
+        var updated = false;
 
         // Store LG data as tags
         if (config.AddLaborGoldTags)
@@ -120,23 +121,14 @@ public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrd
             tags.Add(tier);
 
             item.Tags = tags.ToArray();
-            updated |= ItemUpdateType.MetadataEdit;
+            updated = true;
         }
 
-        // Optionally store in CriticRating for sortability
+        // Optionally store in CriticRating for sortability (LG-adjusted gross in millions)
         if (config.UseCriticRatingField)
         {
-            // Scale to 0-100 range: log scale of adjusted gross
-            // $10M = ~20, $100M = ~40, $1B = ~60, $3B+ = ~80+
-            var logValue = (double)result.AdjustedGross;
-            if (logValue > 0)
-            {
-                var scaled = Math.Clamp(
-                    (Math.Log10(logValue) - 6) * 20, // 10^6 ($1M) = 0, 10^10 ($10B) = 80
-                                        0, 100);
-                item.CriticRating = (float)scaled;
-                updated |= ItemUpdateType.MetadataEdit;
-            }
+            item.CriticRating = (float)(result.AdjustedGross / 1_000_000m);
+            updated = true;
         }
 
         // Optionally append to overview
@@ -154,7 +146,16 @@ public class LaborGoldMetadataProvider : ICustomMetadataProvider<Movie>, IHasOrd
             // Remove old suffix if present
             var overviewLines = item.Overview.Split("\n\n🪙 Labor-Gold Index");
             item.Overview = overviewLines[0] + lgSuffix;
-            updated |= ItemUpdateType.MetadataEdit;
+            updated = true;
+        }
+
+        if (updated)
+        {
+            await _libraryManager.UpdateItemAsync(
+                item,
+                item.GetParent(),
+                ItemUpdateType.MetadataEdit,
+                cancellationToken).ConfigureAwait(false);
         }
 
         return updated;

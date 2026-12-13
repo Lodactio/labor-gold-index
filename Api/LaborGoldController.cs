@@ -5,7 +5,6 @@ using System.Linq;
 using Jellyfin.Plugin.LaborGoldIndex.Data;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Entities.Movies;
-using MediaBrowser.Model.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -150,11 +149,14 @@ public class LaborGoldController : ControllerBase
             var roiTag = m.Tags?.FirstOrDefault(t =>
             t.StartsWith($"{prefix}:ROI:", StringComparison.Ordinal));
 
+            string? imdbId = null;
+            m.ProviderIds?.TryGetValue("Imdb", out imdbId);
+
             return new
             {
                 m.Name,
                 Year = m.ProductionYear,
-                ImdbId = m.GetProviderId(MetadataProvider.Imdb),
+                ImdbId = imdbId,
                 LGAdjustedGross = grossTag?.Split(':').Last(),
                 Tier = tierTag?.Split(':').Last(),
                 ROI = roiTag?.Split(':').Last(),

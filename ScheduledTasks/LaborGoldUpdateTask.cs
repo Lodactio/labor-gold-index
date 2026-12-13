@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.LaborGoldIndex.Providers;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
-using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -18,7 +18,7 @@ namespace Jellyfin.Plugin.LaborGoldIndex.ScheduledTasks;
 public class LaborGoldUpdateTask : IScheduledTask
 {
     private readonly ILibraryManager _libraryManager;
-    private readonly IProviderManager _providerManager;
+    private readonly LaborGoldProcessor _processor;
     private readonly ILogger<LaborGoldUpdateTask> _logger;
 
     /// <summary>
@@ -26,11 +26,11 @@ public class LaborGoldUpdateTask : IScheduledTask
     /// </summary>
     public LaborGoldUpdateTask(
         ILibraryManager libraryManager,
-        IProviderManager providerManager,
+        LaborGoldProcessor processor,
         ILogger<LaborGoldUpdateTask> logger)
     {
         _libraryManager = libraryManager;
-        _providerManager = providerManager;
+        _processor = processor;
         _logger = logger;
     }
 
@@ -56,7 +56,7 @@ public class LaborGoldUpdateTask : IScheduledTask
         {
             new TaskTriggerInfo
             {
-                Type = TaskTriggerInfo.TriggerWeekly,
+                Type = TaskTriggerInfoType.WeeklyTrigger,
                 DayOfWeek = DayOfWeek.Sunday,
                 TimeOfDayTicks = TimeSpan.FromHours(3).Ticks
             }
@@ -76,6 +76,9 @@ public class LaborGoldUpdateTask : IScheduledTask
 
         _logger.LogInformation("Starting Labor-Gold Index calculation for {Count} movies", movies.Count);
 
+        int processed = 0;
+        int updated = 0;
+
         for (int i = 0; i < movies.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -85,25 +88,24 @@ public class LaborGoldUpdateTask : IScheduledTask
 
             try
             {
-                await _providerManager.RefreshSingleItem(
-                    movie,
-                    new MetadataRefreshOptions(new DirectoryService(_logger))
-                    {
-                        MetadataRefreshMode = MetadataRefreshMode.Default,
-                        ReplaceAllMetadata = false
-                    },
-                    cancellationToken).ConfigureAwait(false);
+                var wasUpdated = await _processor.ProcessMovieAsync(movie, cancellationToken)
+                    .ConfigureAwait(false);
+                processed++;
+                if (wasUpdated) updated++;
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update LG index for {Name}", movie.Name);
+                _logger.LogWarning(ex, "Failed to process LG index for {Name}", movie.Name);
             }
 
             // Rate limiting: be kind to external APIs
             await Task.Delay(500, cancellationToken).ConfigureAwait(false);
         }
 
-        _logger.LogInformation("Labor-Gold Index calculation complete");
+        _logger.LogInformation(
+            "Labor-Gold Index calculation complete. Processed: {Processed}, Updated: {Updated}",
+            processed,
+            updated);
         progress.Report(100);
     }
 }
