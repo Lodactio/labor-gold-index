@@ -5,6 +5,7 @@ using System.Linq;
 using Jellyfin.Plugin.LaborGoldIndex.Data;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Model.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,29 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Api;
 [Authorize]
 public class LaborGoldController : ControllerBase
 {
+    /// <summary>
+    /// Default number of movies returned by <c>GET /LaborGold/Rankings</c>.
+    /// </summary>
+    private const int DefaultRankingsLimit = 50;
+
+    /// <summary>
+    /// Era labels for <c>GET /LaborGold/Index/{year}</c>, oldest first.
+    /// Each label covers the years up to and including <c>LastYear</c>.
+    /// </summary>
+    private static readonly (int LastYear, string Label)[] Eras =
+    {
+        (1933, "Classical Gold Standard"),
+        (1971, "Bretton Woods (Fixed $35/oz)"),
+        (1980, "Post-Nixon Shock Correction"),
+        (2000, "Stabilization Era"),
+        (2010, "Gold Bull Market"),
+    };
+
+    /// <summary>
+    /// Era label for years after the last entry in <see cref="Eras"/>.
+    /// </summary>
+    private const string LatestEra = "Modern Gold Repricing";
+
     private readonly ILibraryManager _libraryManager;
 
     /// <summary>
@@ -42,7 +66,7 @@ public class LaborGoldController : ControllerBase
     public ActionResult<object> Calculate(
         [Required] decimal nominalValue,
         [Required] int year,
-        int baseYear = 1920)
+        int baseYear = LaborGoldCalculator.DefaultBaseYear)
     {
         var adjusted = LaborGoldCalculator.AdjustToLaborGold(nominalValue, year, baseYear);
         var gt = LaborGoldCalculator.GetGt(year);
@@ -87,15 +111,7 @@ public class LaborGoldController : ControllerBase
             GoldPricePerOz = gold,
             OzBuyable = gt,
             LaborGoldRatio1920 = LaborGoldCalculator.GetLaborGoldRatio(year),
-                  Era = year switch
-                  {
-                      <= 1933 => "Classical Gold Standard",
-                      <= 1971 => "Bretton Woods (Fixed $35/oz)",
-                  <= 1980 => "Post-Nixon Shock Correction",
-                  <= 2000 => "Stabilization Era",
-                  <= 2010 => "Gold Bull Market",
-                  _ => "Modern Gold Repricing"
-                  }
+            Era = GetEra(year)
         });
     }
 
@@ -129,10 +145,13 @@ public class LaborGoldController : ControllerBase
     /// <param name="limit">Maximum number of results (default 50).</param>
     [HttpGet("Rankings")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<object> GetRankings(int limit = 50)
+    public ActionResult<object> GetRankings(int limit = DefaultRankingsLimit)
     {
         var config = Plugin.Instance?.Configuration;
-        var prefix = config?.TagPrefix ?? "LG";
+        var prefix = config?.TagPrefix ?? LaborGoldTags.DefaultPrefix;
+        var grossStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.GrossKey);
+        var tierStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.TierKey);
+        var roiStart = LaborGoldTags.KeyStart(prefix, LaborGoldTags.RoiKey);
 
         var movies = _libraryManager.GetItemList(new MediaBrowser.Controller.Entities.InternalItemsQuery
         {
@@ -142,24 +161,19 @@ public class LaborGoldController : ControllerBase
         .OfType<Movie>()
         .Select(m =>
         {
-            var grossTag = m.Tags?.FirstOrDefault(t =>
-            t.StartsWith($"{prefix}:Gross:", StringComparison.Ordinal));
-            var tierTag = m.Tags?.FirstOrDefault(t =>
-            t.StartsWith($"{prefix}:Tier:", StringComparison.Ordinal));
-            var roiTag = m.Tags?.FirstOrDefault(t =>
-            t.StartsWith($"{prefix}:ROI:", StringComparison.Ordinal));
-
-            string? imdbId = null;
-            m.ProviderIds?.TryGetValue("Imdb", out imdbId);
+            var grossTag = m.Tags?.FirstOrDefault(t => t.StartsWith(grossStart, StringComparison.Ordinal));
+            var tierTag = m.Tags?.FirstOrDefault(t => t.StartsWith(tierStart, StringComparison.Ordinal));
+            var roiTag = m.Tags?.FirstOrDefault(t => t.StartsWith(roiStart, StringComparison.Ordinal));
 
             return new
             {
                 m.Name,
                 Year = m.ProductionYear,
-                ImdbId = imdbId,
-                LGAdjustedGross = grossTag?.Split(':').Last(),
-                Tier = tierTag?.Split(':').Last(),
-                ROI = roiTag?.Split(':').Last(),
+                // Fully qualified: inside a controller, MetadataProvider is ControllerBase.MetadataProvider.
+                ImdbId = m.GetProviderId(MediaBrowser.Model.Entities.MetadataProvider.Imdb),
+                LGAdjustedGross = grossTag is null ? null : LaborGoldTags.ValueOf(grossTag),
+                Tier = tierTag is null ? null : LaborGoldTags.ValueOf(tierTag),
+                ROI = roiTag is null ? null : LaborGoldTags.ValueOf(roiTag),
                 CriticRating = m.CriticRating
             };
         })
@@ -168,5 +182,18 @@ public class LaborGoldController : ControllerBase
         .Take(limit);
 
         return Ok(movies);
+    }
+
+    /// <summary>
+    /// Gets the era label for a year.
+    /// </summary>
+    private static string GetEra(int year)
+    {
+        foreach (var (lastYear, label) in Eras)
+        {
+            if (year <= lastYear) return label;
+        }
+
+        return LatestEra;
     }
 }

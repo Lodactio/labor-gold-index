@@ -12,34 +12,6 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 public static class MedianIncomeData
 {
     /// <summary>
-    /// Gets the median household income for a given year.
-    /// Returns null if the year cannot be determined.
-    /// </summary>
-    public static decimal? GetIncome(int year)
-    {
-        return Incomes.TryGetValue(year, out var income) ? income : InterpolateIncome(year);
-    }
-
-    private static decimal? InterpolateIncome(int year)
-    {
-        if (year < 1900 || year > 2030) return null;
-
-        int lower = 0, upper = 0;
-        decimal lowerIncome = 0, upperIncome = 0;
-
-        foreach (var kvp in Incomes)
-        {
-            if (kvp.Key <= year) { lower = kvp.Key; lowerIncome = kvp.Value; }
-            if (kvp.Key >= year && upper == 0) { upper = kvp.Key; upperIncome = kvp.Value; }
-        }
-
-        if (lower == 0 || upper == 0 || lower == upper) return lowerIncome;
-
-        var fraction = (decimal)(year - lower) / (upper - lower);
-        return lowerIncome + (upperIncome - lowerIncome) * fraction;
-    }
-
-    /// <summary>
     /// Median household income by year (nominal USD).
     /// </summary>
     public static readonly SortedDictionary<int, decimal> Incomes = new()
@@ -131,4 +103,10 @@ public static class MedianIncomeData
         { 2025, 76_000m },
         { 2026, 78_000m },
     };
+
+    /// <summary>
+    /// Gets the median household income for a given year.
+    /// Returns null if the year cannot be determined.
+    /// </summary>
+    public static decimal? GetIncome(int year) => YearSeries.Lookup(Incomes, year);
 }

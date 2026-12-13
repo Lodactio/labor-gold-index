@@ -21,6 +21,60 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Providers;
 /// </summary>
 public class LaborGoldProcessor
 {
+    /// <summary>
+    /// Tiers by minimum LG-adjusted gross (in base-year dollars), highest first.
+    /// A movie gets the first tier whose minimum it reaches.
+    /// </summary>
+    private static readonly (decimal MinAdjustedGross, string Name)[] Tiers =
+    {
+        (3_000_000_000m, "Legendary"),
+        (1_000_000_000m, "Monumental"),
+        (500_000_000m, "Epic"),
+        (100_000_000m, "Blockbuster"),
+        (50_000_000m, "Hit"),
+        (10_000_000m, "Success"),
+    };
+
+    /// <summary>
+    /// Tier for movies below every minimum in <see cref="Tiers"/>.
+    /// </summary>
+    private const string LowestTier = "Modest";
+
+    /// <summary>
+    /// Critic Rating holds the LG-adjusted gross in units of this many dollars (millions).
+    /// </summary>
+    private const decimal CriticRatingUnit = 1_000_000m;
+
+    /// <summary>
+    /// Start of the line appended to overviews. An earlier line is found by it and replaced.
+    /// </summary>
+    private const string OverviewMarker = "\n\n🪙 Labor-Gold Index";
+
+    /// <summary>
+    /// OMDb request: {0} = IMDb id, {1} = API key.
+    /// </summary>
+    private const string OmdbUrlFormat = "https://www.omdbapi.com/?i={0}&apikey={1}";
+
+    /// <summary>
+    /// OMDb field holding the domestic gross (e.g., "$380,000,000").
+    /// </summary>
+    private const string OmdbBoxOfficeField = "BoxOffice";
+
+    /// <summary>
+    /// TMDB request: {0} = TMDB id, {1} = API key.
+    /// </summary>
+    private const string TmdbUrlFormat = "https://api.themoviedb.org/3/movie/{0}?api_key={1}";
+
+    /// <summary>
+    /// TMDB field holding the production budget.
+    /// </summary>
+    private const string TmdbBudgetField = "budget";
+
+    /// <summary>
+    /// TMDB field holding the worldwide revenue.
+    /// </summary>
+    private const string TmdbRevenueField = "revenue";
+
     private readonly ILogger<LaborGoldProcessor> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILibraryManager _libraryManager;
@@ -96,29 +150,21 @@ public class LaborGoldProcessor
         // Store LG data as tags
         if (config.AddLaborGoldTags)
         {
+            var prefix = config.TagPrefix;
+            var ownTagStart = LaborGoldTags.AnyKeyStart(prefix);
             var tags = item.Tags?.ToList() ?? new List<string>();
 
             // Remove old LG tags
-            tags.RemoveAll(t => t.StartsWith(config.TagPrefix + ":", StringComparison.Ordinal));
+            tags.RemoveAll(t => t.StartsWith(ownTagStart, StringComparison.Ordinal));
 
             // Add new LG tags
-            tags.Add($"{config.TagPrefix}:Gross:{result.FormattedAdjustedGross}");
-            tags.Add($"{config.TagPrefix}:ROI:{result.ReturnOnInvestment:F0}%");
-            tags.Add($"{config.TagPrefix}:Ratio:{result.LaborGoldRatio:F3}");
-            tags.Add($"{config.TagPrefix}:GoldOz:{result.GoldOzBuyable:F1}");
+            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.GrossKey, result.FormattedAdjustedGross));
+            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.RoiKey, LaborGoldFormat.Percent(result.ReturnOnInvestment)));
+            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.RatioKey, LaborGoldFormat.Ratio(result.LaborGoldRatio)));
+            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.GoldOzKey, LaborGoldFormat.GoldOz(result.GoldOzBuyable)));
 
             // Add tier tag for easy filtering
-            var tier = result.AdjustedGross switch
-            {
-                >= 3_000_000_000m => $"{config.TagPrefix}:Tier:Legendary",
-                >= 1_000_000_000m => $"{config.TagPrefix}:Tier:Monumental",
-                >= 500_000_000m => $"{config.TagPrefix}:Tier:Epic",
-                >= 100_000_000m => $"{config.TagPrefix}:Tier:Blockbuster",
-                >= 50_000_000m => $"{config.TagPrefix}:Tier:Hit",
-                >= 10_000_000m => $"{config.TagPrefix}:Tier:Success",
-                _ => $"{config.TagPrefix}:Tier:Modest"
-            };
-            tags.Add(tier);
+            tags.Add(LaborGoldTags.Build(prefix, LaborGoldTags.TierKey, GetTier(result.AdjustedGross)));
 
             item.Tags = tags.ToArray();
             updated = true;
@@ -127,24 +173,23 @@ public class LaborGoldProcessor
         // Optionally store in CriticRating for sortability (LG-adjusted gross in millions)
         if (config.UseCriticRatingField)
         {
-            item.CriticRating = (float)(result.AdjustedGross / 1_000_000m);
+            item.CriticRating = (float)(result.AdjustedGross / CriticRatingUnit);
             updated = true;
         }
 
         // Optionally append to overview
         if (config.AppendToOverview && !string.IsNullOrEmpty(item.Overview))
         {
-            var lgSuffix = $"\n\n🪙 Labor-Gold Index ({config.CurrencyLabel}): " +
-            $"Gross {result.FormattedAdjustedGross}";
+            var lgSuffix = $"{OverviewMarker} ({config.CurrencyLabel}): Gross {result.FormattedAdjustedGross}";
 
             if (budget > 0)
             {
-                lgSuffix += $" | Budget {FormatCurrency(result.AdjustedBudget)}" +
-                $" | ROI {result.ReturnOnInvestment:F0}%";
+                lgSuffix += $" | Budget {LaborGoldFormat.Currency(result.AdjustedBudget)}" +
+                $" | ROI {LaborGoldFormat.Percent(result.ReturnOnInvestment)}";
             }
 
             // Remove old suffix if present
-            var overviewLines = item.Overview.Split("\n\n🪙 Labor-Gold Index");
+            var overviewLines = item.Overview.Split(OverviewMarker);
             item.Overview = overviewLines[0] + lgSuffix;
             updated = true;
         }
@@ -159,6 +204,19 @@ public class LaborGoldProcessor
         }
 
         return updated;
+    }
+
+    /// <summary>
+    /// Gets the tier name for an LG-adjusted gross.
+    /// </summary>
+    private static string GetTier(decimal adjustedGross)
+    {
+        foreach (var (minAdjustedGross, name) in Tiers)
+        {
+            if (adjustedGross >= minAdjustedGross) return name;
+        }
+
+        return LowestTier;
     }
 
     /// <summary>
@@ -223,7 +281,7 @@ public class LaborGoldProcessor
         CancellationToken cancellationToken)
     {
         var client = _httpClientFactory.CreateClient();
-        var url = $"https://www.omdbapi.com/?i={imdbId}&apikey={apiKey}";
+        var url = string.Format(CultureInfo.InvariantCulture, OmdbUrlFormat, imdbId, apiKey);
 
         var response = await client.GetAsync(url, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
@@ -236,7 +294,7 @@ public class LaborGoldProcessor
         decimal gross = 0;
 
         // OMDB "BoxOffice" is domestic gross (e.g., "$380,000,000")
-        if (root.TryGetProperty("BoxOffice", out var boxOffice))
+        if (root.TryGetProperty(OmdbBoxOfficeField, out var boxOffice))
         {
             var cleaned = boxOffice.GetString()?.Replace("$", "").Replace(",", "");
             if (decimal.TryParse(cleaned, CultureInfo.InvariantCulture, out var val))
@@ -252,7 +310,7 @@ public class LaborGoldProcessor
         CancellationToken cancellationToken)
     {
         var client = _httpClientFactory.CreateClient();
-        var url = $"https://api.themoviedb.org/3/movie/{tmdbId}?api_key={apiKey}";
+        var url = string.Format(CultureInfo.InvariantCulture, TmdbUrlFormat, tmdbId, apiKey);
 
         var response = await client.GetAsync(url, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
@@ -264,20 +322,12 @@ public class LaborGoldProcessor
         decimal budget = 0;
         decimal gross = 0;
 
-        if (root.TryGetProperty("budget", out var budgetProp))
+        if (root.TryGetProperty(TmdbBudgetField, out var budgetProp))
             budget = budgetProp.GetDecimal();
 
-        if (root.TryGetProperty("revenue", out var revenueProp))
+        if (root.TryGetProperty(TmdbRevenueField, out var revenueProp))
             gross = revenueProp.GetDecimal();
 
         return (budget, gross);
-    }
-
-    private static string FormatCurrency(decimal value)
-    {
-        if (value >= 1_000_000_000m) return $"${value / 1_000_000_000m:F2}B";
-        if (value >= 1_000_000m) return $"${value / 1_000_000m:F1}M";
-        if (value >= 1_000m) return $"${value / 1_000m:F0}K";
-        return $"${value:F0}";
     }
 }

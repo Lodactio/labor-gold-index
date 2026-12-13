@@ -1,4 +1,5 @@
 // PluginConfiguration.cs
+using Jellyfin.Plugin.LaborGoldIndex.Data;
 using MediaBrowser.Model.Plugins;
 
 namespace Jellyfin.Plugin.LaborGoldIndex.Configuration;
@@ -22,7 +23,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// Gets or sets the base year for the index (default 1920).
     /// </summary>
-    public int BaseYear { get; set; } = 1920;
+    public int BaseYear { get; set; } = LaborGoldCalculator.DefaultBaseYear;
 
     /// <summary>
     /// Gets or sets a value indicating whether to store the LG-Adjusted value
@@ -38,7 +39,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// Gets or sets the custom tag prefix (e.g., "LG:" produces "LG:$2,066M").
     /// </summary>
-    public string TagPrefix { get; set; } = "LG";
+    public string TagPrefix { get; set; } = LaborGoldTags.DefaultPrefix;
 
     /// <summary>
     /// Gets or sets a value indicating whether to append LG data to the movie overview.

@@ -9,6 +9,31 @@
          class="page type-interior pluginConfigurationPage"
          data-require="emby-input,emby-button,emby-checkbox,emby-select">
 
+        <!-- Jellyfin keeps only this div when it loads the page, so the styles live inside it. -->
+        <style>
+            #LaborGoldConfigPage {
+                --lg-accent-rgb: 255, 215, 0; /* gold */
+                --lg-divider: rgba(255, 255, 255, 0.1);
+                --lg-gap: 16px;
+                --lg-cell-padding: 8px;
+            }
+            #LaborGoldConfigPage .lgCalcRow { display: flex; gap: var(--lg-gap); flex-wrap: wrap; }
+            #LaborGoldConfigPage .lgCalcAmount { flex: 1; min-width: 150px; }
+            #LaborGoldConfigPage .lgCalcYear { flex: 1; min-width: 100px; }
+            #LaborGoldConfigPage .lgCalcResult {
+                margin-top: 12px;
+                padding: var(--lg-gap);
+                background: rgba(var(--lg-accent-rgb), 0.1);
+                border-radius: 8px;
+                border: 1px solid rgba(var(--lg-accent-rgb), 0.3);
+                display: none;
+            }
+            #LaborGoldConfigPage .tblLGTiers { width: 100%; border-collapse: collapse; }
+            #LaborGoldConfigPage .tblLGTiers thead tr { border-bottom: 1px solid var(--lg-divider); }
+            #LaborGoldConfigPage .tblLGTiers th { text-align: left; padding: var(--lg-cell-padding); }
+            #LaborGoldConfigPage .tblLGTiers td:first-child { padding: var(--lg-cell-padding); }
+        </style>
+
         <div data-role="content">
             <div class="content-primary">
                 <form id="LaborGoldConfigForm">
@@ -119,13 +144,13 @@
                     <!-- Live Calculator -->
                     <div class="verticalSection">
                         <h3 class="sectionTitle">🧮 Live Calculator</h3>
-                        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                            <div class="inputContainer" style="flex: 1; min-width: 150px;">
+                        <div class="lgCalcRow">
+                            <div class="inputContainer lgCalcAmount">
                                 <label class="inputLabel" for="calcAmount">Amount ($)</label>
                                 <input is="emby-input" type="number" id="calcAmount"
                                        placeholder="2800000000" />
                             </div>
-                            <div class="inputContainer" style="flex: 1; min-width: 100px;">
+                            <div class="inputContainer lgCalcYear">
                                 <label class="inputLabel" for="calcYear">Year</label>
                                 <input is="emby-input" type="number" id="calcYear"
                                        placeholder="2019" />
@@ -137,37 +162,35 @@
                                 </button>
                             </div>
                         </div>
-                        <div id="calcResult" style="margin-top: 12px; padding: 16px;
-                             background: rgba(255,215,0,0.1); border-radius: 8px;
-                             border: 1px solid rgba(255,215,0,0.3); display: none;">
+                        <div id="calcResult" class="lgCalcResult">
                         </div>
                     </div>
 
                     <!-- Tier Explanation -->
                     <div class="verticalSection">
                         <h3 class="sectionTitle">📊 LG Tier System</h3>
-                        <table class="tblLGTiers" style="width: 100%; border-collapse: collapse;">
+                        <table class="tblLGTiers">
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-                                    <th style="text-align: left; padding: 8px;">Tier</th>
-                                    <th style="text-align: left; padding: 8px;">LG-Adjusted Gross</th>
-                                    <th style="text-align: left; padding: 8px;">Examples</th>
+                                <tr>
+                                    <th>Tier</th>
+                                    <th>LG-Adjusted Gross</th>
+                                    <th>Examples</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td style="padding: 8px;">🏆 Legendary</td>
+                                <tr><td>🏆 Legendary</td>
                                     <td>$3B+</td><td>Titanic</td></tr>
-                                <tr><td style="padding: 8px;">⭐ Monumental</td>
+                                <tr><td>⭐ Monumental</td>
                                     <td>$1B–$3B</td><td>LOTR, Avatar, Endgame</td></tr>
-                                <tr><td style="padding: 8px;">🎬 Epic</td>
+                                <tr><td>🎬 Epic</td>
                                     <td>$500M–$1B</td><td>Star Wars, Sound of Music, Jaws</td></tr>
-                                <tr><td style="padding: 8px;">🎥 Blockbuster</td>
+                                <tr><td>🎥 Blockbuster</td>
                                     <td>$100M–$500M</td><td>Gone with the Wind, Snow White</td></tr>
-                                <tr><td style="padding: 8px;">🎞️ Hit</td>
+                                <tr><td>🎞️ Hit</td>
                                     <td>$50M–$100M</td><td>Major studio successes</td></tr>
-                                <tr><td style="padding: 8px;">✅ Success</td>
+                                <tr><td>✅ Success</td>
                                     <td>$10M–$50M</td><td>Solid performers</td></tr>
-                                <tr><td style="padding: 8px;">📽️ Modest</td>
+                                <tr><td>📽️ Modest</td>
                                     <td>&lt;$10M</td><td>Indie / limited release</td></tr>
                             </tbody>
                         </table>
@@ -184,7 +207,16 @@
 
         <script type="text/javascript">
             var LaborGoldConfig = {
-                pluginUniqueId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+                // Must match Plugin.PluginGuid (Plugin.cs) and guid (build.yaml).
+                pluginUniqueId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                // Shown when the server has no value; must match
+                // LaborGoldCalculator.DefaultBaseYear and LaborGoldTags.DefaultPrefix.
+                defaultBaseYear: 1920,
+                defaultTagPrefix: 'LG',
+                // Calculator decimals; goldOz and ratio match LaborGoldFormat's tag formats.
+                goldOzDecimals: 1,
+                ratioDecimals: 3,
+                adjustedValueDecimals: 0
             };
 
             document.querySelector('#LaborGoldConfigPage')
@@ -194,11 +226,11 @@
                         .then(function (config) {
                             document.querySelector('#txtOmdbApiKey').value = config.OmdbApiKey || '';
                             document.querySelector('#txtTmdbApiKey').value = config.TmdbApiKey || '';
-                            document.querySelector('#selBaseYear').value = config.BaseYear || 1920;
+                            document.querySelector('#selBaseYear').value = config.BaseYear || LaborGoldConfig.defaultBaseYear;
                             document.querySelector('#chkAddTags').checked = config.AddLaborGoldTags;
                             document.querySelector('#chkUseCriticRating').checked = config.UseCriticRatingField;
                             document.querySelector('#chkAppendOverview').checked = config.AppendToOverview;
-                            document.querySelector('#txtTagPrefix').value = config.TagPrefix || 'LG';
+                            document.querySelector('#txtTagPrefix').value = config.TagPrefix || LaborGoldConfig.defaultTagPrefix;
                             Dashboard.hideLoadingMsg();
                         });
                 });
@@ -235,7 +267,7 @@
                     url: ApiClient.getUrl('LaborGold/Calculate', {
                         nominalValue: amount,
                         year: year,
-                        baseYear: parseInt(document.querySelector('#selBaseYear').value) || 1920
+                        baseYear: parseInt(document.querySelector('#selBaseYear').value) || LaborGoldConfig.defaultBaseYear
                     }),
                     type: 'GET',
                     dataType: 'json'
@@ -246,12 +278,12 @@
                         '<strong>🪙 Result:</strong><br/>' +
                         'Nominal: $' + amount.toLocaleString() + ' (' + year + ')<br/>' +
                         'Gold oz buyable by median income: ' +
-                            parseFloat(result.GoldOzBuyableInYear).toFixed(1) + ' oz<br/>' +
+                            parseFloat(result.GoldOzBuyableInYear).toFixed(LaborGoldConfig.goldOzDecimals) + ' oz<br/>' +
                         'Labor-Gold Ratio: ' +
-                            parseFloat(result.LaborGoldRatio).toFixed(3) + '<br/>' +
+                            parseFloat(result.LaborGoldRatio).toFixed(LaborGoldConfig.ratioDecimals) + '<br/>' +
                         '<strong>LG-Adjusted: $' +
                             parseFloat(result.AdjustedValue).toLocaleString(undefined,
-                                {maximumFractionDigits: 0}) +
+                                {maximumFractionDigits: LaborGoldConfig.adjustedValueDecimals}) +
                         '</strong>';
                 });
             });

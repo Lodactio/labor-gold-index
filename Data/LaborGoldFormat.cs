@@ -1,0 +1,83 @@
+// Data/LaborGoldFormat.cs
+namespace Jellyfin.Plugin.LaborGoldIndex.Data;
+
+/// <summary>
+/// How LG values are written in tags and in the overview line.
+/// </summary>
+public static class LaborGoldFormat
+{
+    /// <summary>
+    /// Currency symbol for compact amounts.
+    /// </summary>
+    public const string CurrencySymbol = "$";
+
+    /// <summary>
+    /// Format for percentages such as the ROI (<c>686%</c>).
+    /// </summary>
+    public const string PercentFormat = "F0";
+
+    /// <summary>
+    /// Format for the G(t) / G(base) ratio (<c>0.728</c>).
+    /// Keep in sync with <c>ratioDecimals</c> in Configuration/configPage.html.
+    /// </summary>
+    public const string RatioFormat = "F3";
+
+    /// <summary>
+    /// Format for ounces of gold (<c>49.3</c>).
+    /// Keep in sync with <c>goldOzDecimals</c> in Configuration/configPage.html.
+    /// </summary>
+    public const string GoldOzFormat = "F1";
+
+    /// <summary>
+    /// Format for compact amounts below the smallest unit (<c>$950</c>).
+    /// </summary>
+    private const string SmallCurrencyFormat = "F0";
+
+    /// <summary>
+    /// Units for compact amounts, largest first. An amount of at least <c>Size</c> is divided
+    /// by it, written with <c>Format</c> and followed by <c>Suffix</c>: <c>$1.09B</c>,
+    /// <c>$93.6M</c>, <c>$753K</c>.
+    /// </summary>
+    private static readonly (decimal Size, string Suffix, string Format)[] CurrencyUnits =
+    {
+        (1_000_000_000m, "B", "F2"),
+        (1_000_000m, "M", "F1"),
+        (1_000m, "K", "F0"),
+    };
+
+    /// <summary>
+    /// Formats an amount compactly, such as <c>$1.09B</c>.
+    /// </summary>
+    /// <param name="value">The amount.</param>
+    /// <returns>The formatted amount.</returns>
+    public static string Currency(decimal value)
+    {
+        foreach (var (size, suffix, format) in CurrencyUnits)
+        {
+            if (value >= size) return CurrencySymbol + (value / size).ToString(format) + suffix;
+        }
+
+        return CurrencySymbol + value.ToString(SmallCurrencyFormat);
+    }
+
+    /// <summary>
+    /// Formats a percentage, such as <c>686%</c>.
+    /// </summary>
+    /// <param name="value">The percentage.</param>
+    /// <returns>The formatted percentage.</returns>
+    public static string Percent(decimal value) => value.ToString(PercentFormat) + "%";
+
+    /// <summary>
+    /// Formats a G(t) / G(base) ratio, such as <c>0.728</c>.
+    /// </summary>
+    /// <param name="value">The ratio.</param>
+    /// <returns>The formatted ratio.</returns>
+    public static string Ratio(decimal value) => value.ToString(RatioFormat);
+
+    /// <summary>
+    /// Formats an amount of gold in troy ounces, such as <c>49.3</c>.
+    /// </summary>
+    /// <param name="value">The ounces.</param>
+    /// <returns>The formatted ounces.</returns>
+    public static string GoldOz(decimal value) => value.ToString(GoldOzFormat);
+}

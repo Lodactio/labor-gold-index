@@ -1,21 +1,28 @@
 <!-- Jellyfin.Plugin.LaborGoldIndex.csproj -->
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Tunables. Keep in sync with build.yaml: PluginVersion = version,
+       TargetFramework = framework, and targetAbi <= JellyfinVersion. -->
   <PropertyGroup>
+    <PluginVersion>1.0.0.0</PluginVersion>
+    <JellyfinVersion>10.11.3</JellyfinVersion>
     <TargetFramework>net9.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <RootNamespace>Jellyfin.Plugin.LaborGoldIndex</RootNamespace>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>$(PluginVersion)</AssemblyVersion>
+    <FileVersion>$(PluginVersion)</FileVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Jellyfin.Controller" Version="10.11.3">
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
-    <PackageReference Include="Jellyfin.Model" Version="10.11.3">
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>

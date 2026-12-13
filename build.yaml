@@ -1,4 +1,10 @@
 # build.yaml
+# These values cannot be shared with the code, so keep them in sync by hand:
+#   name      = Plugin.PluginName (Plugin.cs)
+#   guid      = Plugin.PluginGuid (Plugin.cs) and pluginUniqueId (Configuration/configPage.html)
+#   version   = PluginVersion (Jellyfin.Plugin.LaborGoldIndex.csproj)
+#   targetAbi = oldest supported server; must not exceed JellyfinVersion in the .csproj
+#   framework = TargetFramework (Jellyfin.Plugin.LaborGoldIndex.csproj)
 name: "Labor-Gold Index"
 guid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
 version: "1.0.0.0"

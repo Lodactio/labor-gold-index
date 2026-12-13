@@ -16,6 +16,26 @@ namespace Jellyfin.Plugin.LaborGoldIndex;
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     /// <summary>
+    /// Display name of the plugin, also used as its scheduled task category.
+    /// Keep in sync with <c>name</c> in build.yaml.
+    /// </summary>
+    public const string PluginName = "Labor-Gold Index";
+
+    /// <summary>
+    /// The plugin's unique id. Keep in sync with <c>guid</c> in build.yaml and
+    /// <c>pluginUniqueId</c> in Configuration/configPage.html.
+    /// </summary>
+    public const string PluginGuid = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+
+    /// <summary>
+    /// Manifest name of the embedded config page, after this class's namespace.
+    /// Follows the file's location (Configuration/configPage.html).
+    /// </summary>
+    private const string ConfigPageResourceSuffix = ".Configuration.configPage.html";
+
+    private static readonly Guid PluginId = Guid.Parse(PluginGuid);
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.
     /// </summary>
     public Plugin(
@@ -27,7 +47,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <inheritdoc />
-    public override string Name => "Labor-Gold Index";
+    public override string Name => PluginName;
 
     /// <inheritdoc />
     public override string Description =>
@@ -36,7 +56,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     "a median-income-to-gold purchasing power index anchored to 1920.";
 
     /// <inheritdoc />
-    public override Guid Id => Guid.Parse("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
+    public override Guid Id => PluginId;
 
     /// <summary>
     /// Gets the current plugin instance.
@@ -51,7 +71,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = Name,
-                EmbeddedResourcePath = $"{GetType().Namespace}.Configuration.configPage.html"
+                EmbeddedResourcePath = GetType().Namespace + ConfigPageResourceSuffix
             }
         };
     }

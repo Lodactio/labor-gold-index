@@ -25,6 +25,7 @@ public static class LaborGoldCalculator
 {
     /// <summary>
     /// Default base year for the index.
+    /// Keep in sync with <c>defaultBaseYear</c> in Configuration/configPage.html.
     /// </summary>
     public const int DefaultBaseYear = 1920;
 
@@ -165,17 +166,5 @@ public class LaborGoldResult
     /// <summary>
     /// Formats the adjusted gross for display.
     /// </summary>
-    public string FormattedAdjustedGross
-    {
-        get
-        {
-            if (AdjustedGross >= 1_000_000_000m)
-                return $"${AdjustedGross / 1_000_000_000m:F2}B";
-            if (AdjustedGross >= 1_000_000m)
-                return $"${AdjustedGross / 1_000_000m:F1}M";
-            if (AdjustedGross >= 1_000m)
-                return $"${AdjustedGross / 1_000m:F0}K";
-            return $"${AdjustedGross:F0}";
-        }
-    }
+    public string FormattedAdjustedGross => LaborGoldFormat.Currency(AdjustedGross);
 }

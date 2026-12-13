@@ -17,6 +17,21 @@ namespace Jellyfin.Plugin.LaborGoldIndex.ScheduledTasks;
 /// </summary>
 public class LaborGoldUpdateTask : IScheduledTask
 {
+    /// <summary>
+    /// Day of the default weekly trigger.
+    /// </summary>
+    private const DayOfWeek DefaultRunDay = DayOfWeek.Sunday;
+
+    /// <summary>
+    /// Time of day of the default weekly trigger (server local time).
+    /// </summary>
+    private static readonly TimeSpan DefaultRunTime = TimeSpan.FromHours(3);
+
+    /// <summary>
+    /// Pause after each movie, to go easy on the OMDb and TMDB APIs.
+    /// </summary>
+    private static readonly TimeSpan DelayBetweenMovies = TimeSpan.FromMilliseconds(500);
+
     private readonly ILibraryManager _libraryManager;
     private readonly LaborGoldProcessor _processor;
     private readonly ILogger<LaborGoldUpdateTask> _logger;
@@ -43,7 +58,7 @@ public class LaborGoldUpdateTask : IScheduledTask
     "gross for all movies in the library.";
 
     /// <inheritdoc />
-    public string Category => "Labor-Gold Index";
+    public string Category => Plugin.PluginName;
 
     /// <inheritdoc />
     public string Key => "LaborGoldIndexUpdate";
@@ -57,8 +72,8 @@ public class LaborGoldUpdateTask : IScheduledTask
             new TaskTriggerInfo
             {
                 Type = TaskTriggerInfoType.WeeklyTrigger,
-                DayOfWeek = DayOfWeek.Sunday,
-                TimeOfDayTicks = TimeSpan.FromHours(3).Ticks
+                DayOfWeek = DefaultRunDay,
+                TimeOfDayTicks = DefaultRunTime.Ticks
             }
         };
     }
@@ -99,7 +114,7 @@ public class LaborGoldUpdateTask : IScheduledTask
             }
 
             // Rate limiting: be kind to external APIs
-            await Task.Delay(500, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(DelayBetweenMovies, cancellationToken).ConfigureAwait(false);
         }
 
         _logger.LogInformation(

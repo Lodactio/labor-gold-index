@@ -11,35 +11,6 @@ namespace Jellyfin.Plugin.LaborGoldIndex.Data;
 public static class GoldPriceData
 {
     /// <summary>
-    /// Gets the gold price per troy ounce for a given year.
-    /// Returns null if the year is not in the dataset.
-    /// </summary>
-    public static decimal? GetPrice(int year)
-    {
-        return Prices.TryGetValue(year, out var price) ? price : InterpolatePrice(year);
-    }
-
-    private static decimal? InterpolatePrice(int year)
-    {
-        if (year < 1900 || year > 2030) return null;
-
-        int lower = 0, upper = 0;
-        decimal lowerPrice = 0, upperPrice = 0;
-
-        foreach (var kvp in Prices)
-        {
-            if (kvp.Key <= year) { lower = kvp.Key; lowerPrice = kvp.Value; }
-            if (kvp.Key >= year && upper == 0) { upper = kvp.Key; upperPrice = kvp.Value; }
-        }
-
-        if (lower == 0 || upper == 0 || lower == upper) return lowerPrice;
-
-        // Linear interpolation
-        var fraction = (decimal)(year - lower) / (upper - lower);
-        return lowerPrice + (upperPrice - lowerPrice) * fraction;
-    }
-
-    /// <summary>
     /// Annual average gold prices (USD/troy oz).
     /// </summary>
     public static readonly SortedDictionary<int, decimal> Prices = new()
@@ -130,4 +101,10 @@ public static class GoldPriceData
         { 2025, 4800.00m },
         { 2026, 5000.00m },
     };
+
+    /// <summary>
+    /// Gets the gold price per troy ounce for a given year.
+    /// Returns null if the year is not in the dataset.
+    /// </summary>
+    public static decimal? GetPrice(int year) => YearSeries.Lookup(Prices, year);
 }
