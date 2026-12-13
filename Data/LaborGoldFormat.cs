@@ -33,20 +33,17 @@ public static class LaborGoldFormat
     public const string GoldOzFormat = "F1";
 
     /// <summary>
-    /// Format for compact amounts below the smallest unit (<c>$950</c>).
+    /// Units for compact amounts, largest first. An amount is written in the largest unit it
+    /// reaches: divided by <c>Size</c>, rounded to <c>Decimals</c> places and followed by
+    /// <c>Suffix</c>: <c>$1.09B</c>, <c>$93.6M</c>, <c>$753K</c>, <c>$950</c>. The last unit,
+    /// plain dollars, also takes amounts under $1.
     /// </summary>
-    private const string SmallCurrencyFormat = "F0";
-
-    /// <summary>
-    /// Units for compact amounts, largest first. An amount of at least <c>Size</c> is divided
-    /// by it, written with <c>Format</c> and followed by <c>Suffix</c>: <c>$1.09B</c>,
-    /// <c>$93.6M</c>, <c>$753K</c>.
-    /// </summary>
-    private static readonly (decimal Size, string Suffix, string Format)[] CurrencyUnits =
+    private static readonly (decimal Size, string Suffix, int Decimals)[] CurrencyUnits =
     {
-        (1_000_000_000m, "B", "F2"),
-        (1_000_000m, "M", "F1"),
-        (1_000m, "K", "F0"),
+        (1_000_000_000m, "B", 2),
+        (1_000_000m, "M", 1),
+        (1_000m, "K", 0),
+        (1m, "", 0),
     };
 
     /// <summary>
@@ -56,12 +53,19 @@ public static class LaborGoldFormat
     /// <returns>The formatted amount.</returns>
     public static string Currency(decimal value)
     {
-        foreach (var (size, suffix, format) in CurrencyUnits)
+        var unit = Array.FindIndex(CurrencyUnits, u => value >= u.Size);
+        if (unit < 0) unit = CurrencyUnits.Length - 1;
+
+        // Rounding can reach the next unit up: $999,999,999.99 is $1.00B, not $1000.0M.
+        var scaled = Scale(value, unit);
+        if (unit > 0 && scaled * CurrencyUnits[unit].Size >= CurrencyUnits[unit - 1].Size)
         {
-            if (value >= size) return CurrencySymbol + (value / size).ToString(format, CultureInfo.InvariantCulture) + suffix;
+            unit--;
+            scaled = Scale(value, unit);
         }
 
-        return CurrencySymbol + value.ToString(SmallCurrencyFormat, CultureInfo.InvariantCulture);
+        var (_, suffix, decimals) = CurrencyUnits[unit];
+        return CurrencySymbol + scaled.ToString("F" + decimals, CultureInfo.InvariantCulture) + suffix;
     }
 
     /// <summary>
@@ -121,4 +125,13 @@ public static class LaborGoldFormat
     /// <param name="value">The ounces.</param>
     /// <returns>The formatted ounces.</returns>
     public static string GoldOz(decimal value) => value.ToString(GoldOzFormat, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Divides an amount by a unit's size and rounds it to the unit's decimals, as formatting does.
+    /// </summary>
+    private static decimal Scale(decimal value, int unit)
+    {
+        var (size, _, decimals) = CurrencyUnits[unit];
+        return Math.Round(value / size, decimals, MidpointRounding.AwayFromZero);
+    }
 }
